@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { COLORI_STROOP, valuta, riepilogo } from '../giochi.js'
+import { COLORI_STROOP, valuta, riepilogo, analisi, CONDIZIONI } from '../giochi.js'
 import { Freccia } from './Stimolo.jsx'
+import GraficoTempi from './Grafico.jsx'
 import { sbloccaAudio, tono, bipConto } from '../audio.js'
 
 const ANG = { sx: -90, dx: 90 }
@@ -21,14 +22,14 @@ export function VistaGioco({ vista, piccolo }) {
       return (
         <div className="g-flanker">
           {vista.testo.split('').map((c, i) => (
-            <Freccia key={i} ang={c === '<' ? -90 : 90} colore="#FFFFFF" size={piccolo ? 22 : '15vw'} />
+            <Freccia key={i} ang={c === '<' ? -90 : 90} colore="#FFFFFF" size={piccolo ? 24 : '17vw'} />
           ))}
         </div>
       )
     case 'parola':
       return <div className="g-parola" style={{ color: vista.colore, fontSize: piccolo ? 34 : '19vw' }}>{vista.testo}</div>
     case 'freccia':
-      return <Freccia ang={ANG[vista.dir]} colore={vista.colore} size={piccolo ? 64 : '52vmin'} />
+      return <Freccia ang={ANG[vista.dir]} colore={vista.colore} size={piccolo ? 72 : '64vmin'} />
     case 'lettera':
       return <div className="g-cifra" style={{ fontSize: piccolo ? 64 : '40vmin' }}>{vista.testo}</div>
     case 'sequenza':
@@ -106,6 +107,77 @@ function Intro({ gioco, durata, setDurata, livello, setLivello, record, onInizia
   )
 }
 
+const GIUDIZIO = {
+  calo: { simbolo: '↘', nome: 'Calo', classe: 'calo' },
+  miglioramento: { simbolo: '↗', nome: 'Miglioramento', classe: 'meglio' },
+  stabile: { simbolo: '→', nome: 'Stabile', classe: 'stabile' },
+}
+
+function Analisi({ gioco, ris }) {
+  const a = ris.analisi || {}
+  const g = a.andamento && GIUDIZIO[a.andamento.giudizio]
+  return (
+    <>
+      <section className="sezione">
+        <h2>Tempi di risposta</h2>
+        <div className="sezione-corpo">
+          <GraficoTempi gioco={gioco} prove={ris.prove} andamento={a.andamento} />
+        </div>
+      </section>
+
+      {a.andamento && (
+        <section className="sezione">
+          <h2>Andamento</h2>
+          <div className="sezione-corpo">
+            <div className={`giudizio ${g.classe}`}><span>{g.simbolo}</span>{g.nome}</div>
+            <div className="tabella">
+              <div className="tab-riga intestazione"><span></span><span>Inizio</span><span>Fine</span></div>
+              <div className="tab-riga"><span>Tempo medio</span><span>{a.andamento.rtA ?? '–'} ms</span><span>{a.andamento.rtB ?? '–'} ms</span></div>
+              <div className="tab-riga"><span>Precisione</span><span>{a.andamento.pA}%</span><span>{a.andamento.pB}%</span></div>
+            </div>
+            <p className="testo-analisi">{a.andamento.testo}</p>
+          </div>
+        </section>
+      )}
+
+      <section className="sezione">
+        <h2>Dopo gli errori</h2>
+        <div className="sezione-corpo">
+          {a.dopoErrore.diff != null && (
+            <div className="tabella">
+              <div className="tab-riga"><span>Risposta dopo un errore</span><span className="esito">{a.dopoErrore.dopoErrore} ms</span></div>
+              <div className="tab-riga"><span>Risposta dopo una giusta</span><span className="esito">{a.dopoErrore.dopoGiusta} ms</span></div>
+              <div className="tab-riga"><span>Giuste subito dopo un errore</span><span className="esito">{a.dopoErrore.precDopo}%</span></div>
+            </div>
+          )}
+          <p className="testo-analisi">{a.dopoErrore.testo}</p>
+          {a.primaErrore && <p className="testo-analisi">{a.primaErrore.testo}</p>}
+        </div>
+      </section>
+
+      {a.condizioni && (
+        <section className="sezione">
+          <h2>{gioco.id === 'cambio' ? 'Cambio di regola' : 'Con e senza trucco'}</h2>
+          <div className="sezione-corpo">
+            <div className="tabella">
+              <div className="tab-riga intestazione tre"><span></span><span>Media</span><span>Mediana</span><span>Errori</span></div>
+              {a.condizioni.map((c, i) => (
+                <div key={c.id} className="tab-riga tre">
+                  <span><i className={`seg seg${i}`} />{c.nome} <small>({c.n})</small></span>
+                  <span>{c.media ?? '–'}</span><span>{c.mediana ?? '–'}</span><span>{c.errori}%</span>
+                </div>
+              ))}
+            </div>
+            <p className="nota">Tempi in millisecondi; la mediana non si fa influenzare dalle risposte molto lente.</p>
+            {a.effetto && <p className="testo-analisi">{a.effetto.testo}</p>}
+            {a.sequenza && <p className="testo-analisi">{a.sequenza.testo}</p>}
+          </div>
+        </section>
+      )}
+    </>
+  )
+}
+
 function Fine({ gioco, ris, record, nuovoRecord, onRigioca, onIntro, onEsci }) {
   return (
     <div className="pagina fine-gioco">
@@ -116,14 +188,30 @@ function Fine({ gioco, ris, record, nuovoRecord, onRigioca, onIntro, onEsci }) {
         {[1, 2, 3].map((n) => <span key={n} className={n <= ris.stelle ? 'on' : ''}>★</span>)}
       </div>
       {nuovoRecord ? <p className="record centro">Nuovo record di oggi!</p> : record != null && <p className="record centro">Record di oggi: <b>{record}</b></p>}
+      <div className="azioni-fine">
+        <button type="button" className="btn-avvia grande" onClick={onRigioca}>Rigioca</button>
+      </div>
       <div className="tabella">
         {ris.voci.map((v) => (
           <div key={v.nome} className="tab-riga"><span>{v.nome}</span><span className="esito">{v.valore}</span></div>
         ))}
       </div>
+      <div className="analisi">
+        <Analisi gioco={gioco} ris={ris} />
+      </div>
+      <details className="dettaglio">
+        <summary>Tutte le prove ({ris.prove.length})</summary>
+        <div className="tabella scorri">
+          {ris.prove.map((x) => (
+            <div key={x.indice} className="tab-riga">
+              <span><b>{x.indice}</b> {Math.round(x.t / 1000)}" {CONDIZIONI[gioco.id]?.find((c) => c.id === x.tipo)?.nome || ''}</span>
+              <span className={`esito ${x.esito}`}>{x.esito === 'ok' ? `${x.rt} ms` : { errore: 'errore', sbagliato: 'sbagliato', mancata: 'saltata', inibito: 'giusto' }[x.esito]}</span>
+            </div>
+          ))}
+        </div>
+      </details>
       <p className="nota centro">Il risultato non viene salvato: chiudendo l'app si cancella.</p>
       <div className="azioni-fine">
-        <button type="button" className="btn-avvia grande" onClick={onRigioca}>Rigioca</button>
         <button type="button" className="btn-secondario" onClick={onIntro}>Istruzioni e durata</button>
         <button type="button" className="btn-testo" onClick={onEsci}>Home</button>
       </div>
@@ -184,7 +272,7 @@ export default function Gioco({ gioco, record, onRecord, onEsci }) {
       const v = valuta(gioco, prova, risposta, combo)
       combo = v.esito === 'ok' || v.esito === 'inibito' ? combo + 1 : 0
       punti += v.punti
-      prove.push({ tipo: prova.tipo, esito: v.esito, rt: risposta?.rt })
+      prove.push({ indice: prove.length + 1, t: Math.round(performance.now() - t0), tipo: prova.tipo, esito: v.esito, rt: risposta?.rt })
       setHud({ punti, combo, frazione: Math.min(1, (performance.now() - t0) / totale) })
       if (v.esito !== 'inibito' || gioco.id === 'sart') setFlash({ n: ++nFlash, punti: v.punti, buono: v.punti > 0 })
       if (v.punti < 0) tono(170, 0.16, 'square', 0.35)
@@ -218,7 +306,7 @@ export default function Gioco({ gioco, record, onRecord, onEsci }) {
     }
     if (stop.current || mio !== giro.current) return
     try { await wake.current?.release() } catch (e) { /* niente */ }
-    const r = { ...riepilogo(gioco, prove), punti }
+    const r = { ...riepilogo(gioco, prove), punti, prove, analisi: analisi(gioco, prove) }
     setNuovoRecord(record == null || punti > record)
     onRecord(gioco.id, punti)
     setRis(r)

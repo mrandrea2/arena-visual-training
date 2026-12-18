@@ -411,3 +411,39 @@ button { user-select: none; -webkit-user-select: none; }
 .stelle .on { color: var(--oro); }
 .fine-gioco .tabella { text-align: left; margin-top: 14px; }
 @media (prefers-reduced-motion: reduce) { .g-flash, .g-bordo, .g-combo { animation: none; } }
+
+/* ---------- Analisi dei giochi ---------- */
+.fine-gioco .sezione, .fine-gioco .analisi { text-align: left; }
+.grafico { display: flex; flex-direction: column; gap: 8px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 14px; color: #C9D6EE; }
+.legenda span { display: inline-flex; align-items: center; gap: 6px; }
+.x-err { color: #dc3c3d; font-weight: 900; }
+.grafico-svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+.grafico-svg .asse { font-family: var(--titolo); font-size: 12px; fill: #9FB0CF; }
+.grafico-svg .etichetta-media { font-family: var(--titolo); font-size: 12px; font-weight: 700; fill: #FFD200; }
+.grafico-svg .x-err-svg { font-size: 13px; font-weight: 900; }
+.grafico-tocca { margin: 0; font-size: 15px; color: #C9D6EE; min-height: 22px; font-family: var(--titolo); letter-spacing: .02em; }
+.giudizio { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; font-family: var(--titolo); font-weight: 800; font-size: 24px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 16px 6px 10px; border-radius: 99px; }
+.giudizio span { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #0B1E3F; }
+.giudizio.calo { background: rgba(220, 60, 61, .18); color: #FF9B98; }
+.giudizio.calo span { background: #dc3c3d; color: #fff; }
+.giudizio.meglio { background: rgba(10, 172, 35, .18); color: #8CE59B; }
+.giudizio.meglio span { background: #0aac23; color: #fff; }
+.giudizio.stabile { background: rgba(255,255,255,.08); color: #E6ECF7; }
+.giudizio.stabile span { background: #9FB0CF; }
+.testo-analisi { margin: 0; font-size: 16.5px; line-height: 1.45; }
+.tab-riga.intestazione { color: var(--tenue); font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+.analisi .tab-riga { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; }
+.analisi .tab-riga > span:not(:first-child) { text-align: right; font-family: var(--titolo); font-weight: 700; font-size: 18px; font-variant-numeric: tabular-nums; }
+.analisi .tab-riga.intestazione > span:not(:first-child) { font-size: 14px; }
+.analisi .tab-riga.tre { grid-template-columns: 1.7fr .8fr .9fr .8fr; }
+.analisi .tab-riga:not(.intestazione):not(.tre):has(> span:nth-child(2):last-child) { grid-template-columns: 1fr auto; }
+.analisi small { color: var(--tenue); }
+.seg { display: inline-block; width: 10px; height: 10px; margin-right: 6px; vertical-align: 1px; }
+.seg0 { background: #338ced; border-radius: 50%; }
+.seg1 { background: #e76624; }
+.dettaglio { margin: 18px 0 0; text-align: left; }
+.dettaglio summary { font-family: var(--titolo); font-weight: 700; font-size: 19px; color: var(--oro); cursor: pointer; padding: 8px 0; }
+.fine-gioco .azioni-fine { margin-top: 14px; }
+.fine-gioco > .tabella { margin-top: 16px; text-align: left; }
+.sezione-corpo .tabella { background: transparent; padding: 0; }

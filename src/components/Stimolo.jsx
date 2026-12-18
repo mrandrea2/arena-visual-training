@@ -18,7 +18,7 @@ export function Forma({ id, colore, size = 100 }) {
 export function Freccia({ ang, colore, size = 100 }) {
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} style={{ transform: `rotate(${ang}deg)` }} aria-hidden="true">
-      <polygon points="50,4 92,48 64,48 64,96 36,96 36,48 8,48" fill={colore} />
+      <polygon points="50,2 98,52 70,52 70,98 30,98 30,52 2,52" fill={colore} strokeLinejoin="round" />
     </svg>
   )
 }
@@ -92,7 +92,7 @@ export default function Stimolo({ st, imp }) {
     case 'freccia':
       return (
         <div className="stim-pos" style={stilePos}>
-          <Freccia ang={st.dir.ang} colore={st.colore.hex} size={`${vmin * 1.15}vmin`} />
+          <Freccia ang={st.dir.ang} colore={st.colore.hex} size={`${Math.min(vmin * 1.4, 86)}vmin`} />
           {imp.mostraTesto && <div className="stim-etichetta">{st.dir.nome}</div>}
         </div>
       )

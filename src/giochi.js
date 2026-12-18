@@ -238,3 +238,150 @@ export function riepilogo(gioco, prove) {
   const stelle = precisione >= 95 ? 3 : precisione >= 85 ? 2 : precisione >= 70 ? 1 : 0
   return { precisione, stelle, voci }
 }
+
+// ---------- Analisi dei tempi di risposta ----------
+
+const mediana = (a) => {
+  if (!a.length) return null
+  const s = [...a].sort((x, y) => x - y)
+  const m = Math.floor(s.length / 2)
+  return Math.round(s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2)
+}
+const giusta = (x) => x.esito === 'ok' || x.esito === 'inibito'
+const sbagliata = (x) => x.esito === 'errore' || x.esito === 'sbagliato' || x.esito === 'mancata'
+const conRt = (x) => x.esito === 'ok' && x.rt != null
+
+// Nomi delle due condizioni confrontate in ogni gioco
+export const CONDIZIONI = {
+  flanker: [{ id: 'congruente', nome: 'Frecce tutte uguali' }, { id: 'incongruente', nome: 'Freccia di mezzo diversa' }],
+  stroop: [{ id: 'congruente', nome: 'Parola e colore uguali' }, { id: 'incongruente', nome: 'Parola e colore diversi' }],
+  cambio: [{ id: 'ripeti', nome: 'Stesso colore di prima' }, { id: 'cambio', nome: 'Colore cambiato' }],
+}
+
+export function analisi(gioco, prove) {
+  const n = prove.length
+  const out = {}
+
+  // 1. Andamento: primo terzo contro ultimo terzo della partita
+  if (n >= 9) {
+    const terzo = Math.floor(n / 3)
+    const a = prove.slice(0, terzo)
+    const b = prove.slice(n - terzo)
+    const rtA = media(a.filter(conRt).map((x) => x.rt))
+    const rtB = media(b.filter(conRt).map((x) => x.rt))
+    const pA = Math.round((a.filter(giusta).length / a.length) * 100)
+    const pB = Math.round((b.filter(giusta).length / b.length) * 100)
+    const dRt = rtA != null && rtB != null ? rtB - rtA : null
+    const dPerc = dRt != null ? Math.round((dRt / rtA) * 100) : null
+    const dPrec = pB - pA
+    let giudizio = 'stabile'
+    if ((dPerc != null && dPerc >= 8) || dPrec <= -10) giudizio = 'calo'
+    else if ((dPerc != null && dPerc <= -8 && dPrec > -5) || (dPrec >= 10 && (dPerc == null || dPerc < 8))) giudizio = 'miglioramento'
+    const parti = []
+    if (dPerc != null && Math.abs(dPerc) >= 8) parti.push(dPerc > 0 ? `i tempi sono saliti da ${rtA} a ${rtB} ms` : `i tempi sono scesi da ${rtA} a ${rtB} ms`)
+    if (Math.abs(dPrec) >= 10) parti.push(dPrec < 0 ? `la precisione è scesa dal ${pA}% al ${pB}%` : `la precisione è salita dal ${pA}% al ${pB}%`)
+    const testo = {
+      calo: `Nell\u2019ultima parte ${parti.join(' e ')}: è il segno della fatica dell\u2019attenzione.`,
+      miglioramento: `Nell\u2019ultima parte ${parti.join(' e ')}: è entrata nel gioco e ha migliorato.`,
+      stabile: `Ha tenuto lo stesso livello dall\u2019inizio alla fine (tempi ${rtA ?? '–'} → ${rtB ?? '–'} ms, precisione ${pA}% → ${pB}%).`,
+    }[giudizio]
+    out.andamento = { giudizio, testo, rtA, rtB, dRt, dPerc, pA, pB }
+  }
+
+  // 2. Dopo un errore: tempo della risposta giusta successiva
+  const dopoErr = []
+  const dopoOk = []
+  let dopoErrGiuste = 0
+  let dopoErrTot = 0
+  for (let i = 1; i < n; i++) {
+    const prima = prove[i - 1]
+    const ora = prove[i]
+    if (sbagliata(prima) && prima.esito !== 'mancata') {
+      dopoErrTot++
+      if (giusta(ora)) dopoErrGiuste++
+      if (conRt(ora)) dopoErr.push(ora.rt)
+    } else if (giusta(prima) && conRt(ora)) dopoOk.push(ora.rt)
+  }
+  if (dopoErr.length >= 2) {
+    const e = media(dopoErr)
+    const o = media(dopoOk)
+    const diff = e - o
+    const precDopo = Math.round((dopoErrGiuste / dopoErrTot) * 100)
+    let testo
+    if (diff >= 30) testo = `Dopo un errore rallenta di ${diff} ms: si riprende con prudenza, è la reazione normale.`
+    else if (diff <= -30) testo = `Dopo un errore risponde ${-diff} ms più in fretta del solito: reagisce d\u2019impulso invece di riprendere il controllo${precDopo < 70 ? ', e infatti sbaglia ancora' : ''}.`
+    else if (precDopo < 70) testo = 'Dopo un errore non rallenta e sbaglia ancora: rischio di errori a catena, va insegnato a «resettare» dopo lo sbaglio.'
+    else testo = 'Dopo un errore riparte subito allo stesso ritmo senza perdere precisione.'
+    out.dopoErrore = { dopoErrore: e, dopoGiusta: o, diff, precDopo, nErrori: dopoErrTot, testo }
+  } else {
+    out.dopoErrore = { testo: dopoErrTot ? 'Troppo pochi errori seguiti da una risposta per valutare.' : 'Nessun errore: niente da analizzare dopo gli errori.' }
+  }
+
+  // 3. SART: velocità nei numeri subito prima di toccare il 3
+  if (gioco.id === 'sart') {
+    const prima = []
+    prove.forEach((x, i) => {
+      if (x.tipo === 'nogo' && x.esito === 'errore') {
+        prove.slice(Math.max(0, i - 4), i).filter(conRt).forEach((y) => prima.push(y.rt))
+      }
+    })
+    const tutte = media(prove.filter(conRt).map((x) => x.rt))
+    if (prima.length >= 2) {
+      const m = media(prima)
+      out.primaErrore = {
+        media: m, generale: tutte, diff: m - tutte,
+        testo: m < tutte - 15
+          ? `Prima di toccare il 3 andava più veloce del solito (${m} ms contro ${tutte}): stava andando «in automatico».`
+          : `Prima di toccare il 3 andava al ritmo solito (${m} ms contro ${tutte}).`,
+      }
+    }
+  }
+
+  // 4. Confronto tra condizioni (Stroop, Flanker, cambio di regola)
+  const cond = CONDIZIONI[gioco.id]
+  if (cond) {
+    out.condizioni = cond.map((c) => {
+      const tutte = prove.filter((x) => x.tipo === c.id)
+      const rt = tutte.filter(conRt).map((x) => x.rt)
+      return {
+        ...c, n: tutte.length, media: media(rt), mediana: mediana(rt),
+        errori: tutte.length ? Math.round((tutte.filter(sbagliata).length / tutte.length) * 100) : 0,
+      }
+    })
+    const [c0, c1] = out.condizioni
+    if (c0.media != null && c1.media != null) {
+      const diff = c1.media - c0.media
+      const perc = Math.round((diff / c0.media) * 100)
+      out.effetto = {
+        diff, perc,
+        testo: gioco.id === 'cambio'
+          ? (diff > 0
+            ? `Quando il colore cambia ci mette ${diff} ms in più (+${perc}%)${c1.errori > c0.errori ? ` e sbaglia di più (${c1.errori}% contro ${c0.errori}%)` : ''}: è il «costo» del cambio di regola. Più è piccolo, più è flessibile.`
+            : 'Il cambio di colore non la rallenta: passa da una regola all\u2019altra senza perdere tempo.')
+          : (diff > 0
+            ? `Con il trucco ci mette ${diff} ms in più (+${perc}%)${c1.errori > c0.errori ? ` e sbaglia di più (${c1.errori}% contro ${c0.errori}%)` : ''}. Più la differenza è piccola, più è brava a ignorare l\u2019informazione che inganna.`
+            : `Nessun rallentamento con il trucco${c1.errori > c0.errori + 5 ? `, ma sbaglia di più (${c1.errori}% contro ${c0.errori}%): risponde veloce a costo della precisione` : ': ignora bene l\u2019informazione che inganna'}.`),
+      }
+    }
+    // Stroop e Flanker: il trucco pesa meno se anche la prova prima aveva il trucco?
+    if (gioco.id === 'stroop' || gioco.id === 'flanker') {
+      const dopoC = []; const dopoI = []
+      for (let i = 1; i < n; i++) {
+        const x = prove[i]
+        if (x.tipo !== 'incongruente' || !conRt(x)) continue
+        if (prove[i - 1].tipo === 'congruente') dopoC.push(x.rt)
+        else dopoI.push(x.rt)
+      }
+      if (dopoC.length >= 3 && dopoI.length >= 3) {
+        const a = media(dopoC); const b = media(dopoI)
+        out.sequenza = {
+          dopoFacile: a, dopoTrucco: b,
+          testo: b < a - 15
+            ? `Quando il trucco arriva due volte di fila, la seconda è più veloce (${b} ms contro ${a}): si adatta e alza il controllo.`
+            : `Il trucco pesa allo stesso modo anche quando arriva due volte di fila (${b} ms contro ${a}).`,
+        }
+      }
+    }
+  }
+  return out
+}
