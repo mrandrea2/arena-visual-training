@@ -148,18 +148,17 @@ export function generaStimolo(imp, prec) {
   return st
 }
 
-// Istanti (ms dall'inizio della serie) in cui compare ogni stimolo.
-// Ogni "comparsa" secondi uno stimolo nuovo; con la comparsa irregolare il tempo varia del ±40%.
+// Istanti (ms dall'inizio della serie) in cui compare ogni stimolo:
+// lo stimolo resta visibile per "durata", poi passa un intervallo casuale tra minimo e massimo.
 function programma(imp) {
   const D = imp.durataSerie * 1000
+  const evento = (imp.modo === 'memoria' ? cicloMemoria(imp) : imp.durata) * 1000
   const tempi = []
-  if (imp.modo === 'memoria') {
-    const ciclo = cicloMemoria(imp) * 1000
-    for (let t = 300; t + ciclo <= D + 1; t += ciclo) tempi.push(t)
-    return tempi
+  let t = 300
+  while (t + (imp.modo === 'memoria' ? evento : 200) <= D) {
+    tempi.push(t)
+    t += evento + caso(imp.intMin, imp.intMax) * 1000
   }
-  const passo = imp.comparsa * 1000
-  for (let t = 300; t <= D - 200; t += imp.irregolare ? passo * caso(0.6, 1.4) : passo) tempi.push(t)
   return tempi
 }
 

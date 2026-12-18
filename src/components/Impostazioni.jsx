@@ -4,7 +4,6 @@ import { Freccia, Forma } from './Stimolo.jsx'
 import { elementiFonte } from '../motore.js'
 import { voceDisponibile } from '../audio.js'
 
-const sec = (v) => (v === 0 ? 'fino al prossimo' : `${v.toFixed(1).replace('.', ',')} s`)
 const sec1 = (v) => `${v.toFixed(1).replace('.', ',')} s`
 
 function SceltaDirezioni({ imp, set }) {
@@ -234,27 +233,26 @@ function Tempi({ imp, set }) {
   const memoria = imp.modo === 'memoria'
   const n = numeroStimoli(imp)
   const errore = problema(imp)
+  const fisso = imp.intMin === imp.intMax
   return (
     <Sezione titolo="Tempi">
       <Riga etichetta="Durata della serie">
         <Stepper valore={imp.durataSerie} min={5} max={300} passo={5} onChange={(v) => set({ durataSerie: v })} formato={(v) => `${v} s`} />
       </Riga>
-      {!memoria && (
-        <Riga etichetta="Comparsa stimolo" aiuto="Ogni quanto compare uno stimolo nuovo">
-          <Stepper valore={imp.comparsa} min={0.3} max={15} passo={0.1} decimali={1} formato={sec1} onChange={(v) => set({ comparsa: v })} />
-        </Riga>
-      )}
-      <Riga etichetta={memoria ? 'Durata di ogni elemento' : 'Durata stimolo'} aiuto="Quanto resta visibile">
-        <Stepper valore={imp.durata} min={memoria ? 0.2 : 0} max={5} passo={0.1} decimali={1} formato={sec} onChange={(v) => set({ durata: v })} />
+      <Riga etichetta={memoria ? 'Comparsa di ogni elemento' : 'Comparsa stimolo'} aiuto="Quanto resta visibile">
+        <Stepper valore={imp.durata} min={0.2} max={5} passo={0.1} decimali={1} formato={sec1} onChange={(v) => set({ durata: v })} />
       </Riga>
-      {!memoria && (
-        <Riga etichetta="Comparsa irregolare" aiuto="Il tempo tra uno stimolo e l'altro cambia un po' ogni volta">
-          <Interruttore valore={imp.irregolare} onChange={(v) => set({ irregolare: v })} etichetta="Comparsa irregolare" />
-        </Riga>
-      )}
+      <Riga etichetta={memoria ? 'Intervallo tra le sequenze: minimo' : 'Intervallo minimo'} aiuto={memoria ? 'Dopo il tempo per eseguire' : 'Schermo vuoto tra uno stimolo e il successivo'}>
+        <Stepper valore={imp.intMin} min={0} max={10} passo={0.1} decimali={1} formato={sec1}
+          onChange={(v) => set({ intMin: v, intMax: Math.max(v, imp.intMax) })} />
+      </Riga>
+      <Riga etichetta="Intervallo massimo" aiuto="Uguale al minimo = ritmo fisso">
+        <Stepper valore={imp.intMax} min={0} max={15} passo={0.1} decimali={1} formato={sec1}
+          onChange={(v) => set({ intMax: v, intMin: Math.min(v, imp.intMin) })} />
+      </Riga>
       {errore
         ? <p className="errore">{errore}</p>
-        : <p className="nota">{memoria ? `${n} sequenze per serie.` : `${imp.irregolare ? 'Circa ' : ''}${n} stimoli per serie.`}{!memoria && imp.durata > 0 && imp.durata >= imp.comparsa ? ' Ogni stimolo resta fino al successivo.' : ''}</p>}
+        : <p className="nota">{fisso ? '' : 'Circa '}{n} {memoria ? 'sequenze' : 'stimoli'} per serie{!memoria && imp.intMax === 0 ? ', uno dopo l\'altro senza pause' : ''}.</p>}
       <Riga etichetta="Serie"><Stepper valore={imp.serie} min={1} max={12} onChange={(v) => set({ serie: v })} /></Riga>
       {imp.serie > 1 && (
         <Riga etichetta="Recupero tra le serie">

@@ -8,7 +8,9 @@
   --tenue: #9FB0CF;
   --linea: rgba(255, 255, 255, 0.1);
   --raggio: 14px;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --titolo: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+  font-size: 17px;
   color: var(--testo);
   background: var(--notte);
   -webkit-text-size-adjust: 100%;
@@ -238,3 +240,119 @@ input { font: inherit; }
 .preset-tempi { color: var(--oro); font-size: 12.5px; font-weight: 700; margin-top: 3px; }
 .imposta { flex: 0 0 auto; color: var(--oro); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
 .proposta { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,210,0,.12); color: #FFE680; font-size: 14px; font-weight: 600; line-height: 1.4; }
+
+/* =========================================================
+   Caratteri grandi e layout per smartphone
+   ========================================================= */
+body { overflow-x: hidden; }
+button { user-select: none; -webkit-user-select: none; }
+.pagina { padding-left: 14px; padding-right: 14px; }
+
+/* titoli in Barlow Condensed */
+.testata h1, .barra-titolo, .blocco-testa h2, .sezione h2, .preset-nome, .modo-nome, .gruppo h3,
+.btn-avvia, .btn-secondario, .segmenti button, .stepper-valore, .numero span, .fine-titolo, .velo-titolo, .pausa-titolo,
+.hud span, .conto, .vai, .stim-azione, .stim-etichetta, .stim-testo, .stim-parola, .feedback, .sopratitolo, .card-tag,
+.imposta, .stima, .preset-tempi, .play, .blocco-n, .pronta-modifica, .riassunto, .cursore span {
+  font-family: var(--titolo);
+}
+
+.testata { padding: 6px 0 4px; }
+.logo-box { width: 96px; height: 96px; flex-basis: 96px; }
+.sopratitolo { font-size: 16px; letter-spacing: .22em; font-weight: 700; }
+.testata h1 { font-size: 50px; font-weight: 800; line-height: .9; letter-spacing: .01em; }
+.sottotitolo { font-size: 16px; margin-top: 4px; }
+
+.blocco { padding: 16px 12px 14px; margin-top: 24px; }
+.blocco-n { width: 40px; height: 40px; flex-basis: 40px; font-size: 24px; font-weight: 800; }
+.blocco-testa h2 { font-size: 30px; font-weight: 800; line-height: 1; margin-top: 4px; }
+.blocco-testa p { font-size: 15.5px; margin-top: 4px; }
+
+.preset-card, .pronta-via { padding: 16px 14px; gap: 14px; }
+.preset-icona { width: 52px; height: 52px; flex-basis: 52px; }
+.preset-nome { font-size: 23px; font-weight: 700; line-height: 1.05; letter-spacing: .01em; }
+.preset-desc { font-size: 16px; line-height: 1.35; }
+.preset-perche { font-size: 15px; }
+.preset-tempi { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+.card-tag { font-size: 14px; font-weight: 700; letter-spacing: .1em; padding: 3px 10px; }
+.play { width: 60px; height: 60px; flex-basis: 60px; box-shadow: 0 6px 18px rgba(255,210,0,.3); }
+.play svg { width: 28px; height: 28px; }
+.pronta-modifica { font-size: 17px; font-weight: 700; padding: 13px 16px; letter-spacing: .02em; }
+.imposta { font-size: 18px; font-weight: 700; }
+.spiega p, .spiega-lista { font-size: 16.5px; }
+.gruppo h3 { font-size: 22px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--oro); }
+.modo-card { min-height: 128px; padding: 16px 14px; }
+.modo-nome { font-size: 21px; font-weight: 700; line-height: 1.05; }
+.modo-desc { font-size: 15px; }
+.nota { font-size: 15px; }
+.firma { font-size: 16px; }
+
+/* impostazioni */
+.barra { padding-top: 2px; }
+.indietro { width: 48px; height: 48px; flex-basis: 48px; font-size: 34px; }
+.barra-sopra { font-size: 15px; }
+.barra-titolo { font-size: 30px; font-weight: 800; line-height: 1; }
+.sezione h2 { font-size: 21px; font-weight: 800; letter-spacing: .1em; }
+.sezione-corpo { padding: 16px 14px; gap: 16px; }
+.sezione-testa { padding: 16px 14px; }
+.riassunto { font-size: 17px; }
+.chevron { font-size: 30px; }
+.etichetta-blocco { font-size: 17px; }
+.riga-etichetta { font-size: 18px; font-weight: 700; }
+.riga-aiuto { font-size: 15px; }
+/* su telefono: etichetta sopra, comando a tutta larghezza (gli interruttori restano a destra) */
+.riga { flex-direction: column; align-items: stretch; gap: 8px; }
+.riga:has(.interruttore) { flex-direction: row; align-items: center; }
+.riga-testo { flex: 1 1 auto; }
+.riga-controllo { justify-content: stretch; }
+.riga .segmenti, .riga .stepper, .riga .cursore { width: 100%; }
+.stepper { border-radius: 14px; }
+.stepper button { width: 64px; height: 56px; font-size: 32px; }
+.stepper-valore { flex: 1; font-size: 26px; font-weight: 700; min-width: 0; }
+.segmenti { border-radius: 14px; }
+.segmenti button { min-height: 50px; font-size: 19px; font-weight: 700; letter-spacing: .02em; }
+.chip { min-height: 46px; font-size: 16.5px; padding: 9px 15px; }
+.pallino { width: 18px; height: 18px; }
+.interruttore { width: 60px; height: 36px; flex-basis: 60px; }
+.interruttore span { width: 30px; height: 30px; }
+.interruttore.on span { transform: translateX(24px); }
+.cursore span { font-size: 22px; font-weight: 700; }
+.azione input { font-size: 17px; padding: 13px 14px; }
+.spiega { padding: 14px 16px; }
+.proposta { font-size: 16px; }
+.errore { font-size: 16px; }
+
+.avvia-fisso { padding: 10px 14px calc(env(safe-area-inset-bottom) + 10px); gap: 12px; }
+.stima { font-size: 18px; font-weight: 700; color: #C9D6EE; }
+.btn-avvia { font-size: 26px; font-weight: 800; letter-spacing: .1em; padding: 16px 30px; border-radius: 16px; }
+.btn-avvia.grande { font-size: 32px; padding: 22px; }
+.btn-secondario { font-size: 21px; font-weight: 700; padding: 15px 22px; letter-spacing: .03em; }
+.btn-testo { font-size: 18px; }
+.spazio-avvia { height: 110px; }
+
+/* esecuzione */
+.hud span { font-size: 20px; font-weight: 700; padding: 7px 14px; letter-spacing: .03em; }
+.comandi button { width: 54px; height: 54px; }
+.conto { font-size: 46vmin; font-weight: 800; }
+.sotto { font-size: 22px; }
+.vai { font-size: 32vmin; font-weight: 800; }
+.stim-azione { font-size: 17vmin; font-weight: 800; }
+.stim-testo, .stim-parola { font-weight: 800; }
+.feedback { font-size: 26px; font-weight: 700; }
+.velo-titolo, .pausa-titolo { font-size: 40px; font-weight: 800; }
+
+/* risultati */
+.numero span { font-size: 38px; font-weight: 800; }
+.numero small { font-size: 15px; }
+.tab-riga { font-size: 16px; }
+.fine-titolo { font-size: 60px; font-weight: 800; }
+
+@media (max-width: 360px) {
+  .testata h1 { font-size: 42px; }
+  .logo-box { width: 80px; height: 80px; flex-basis: 80px; }
+  .modi { grid-template-columns: 1fr; }
+}
+.riga:has(.interruttore) { flex-wrap: nowrap; }
+.riga:has(.interruttore) .riga-controllo { flex: 0 0 auto; }
+@media (max-width: 520px) {
+  .preset-card .preset-icona, .pronta .preset-icona { display: none; }
+}

@@ -46,7 +46,7 @@ function Firma() {
 }
 
 const virgola = (v) => String(v).replace('.', ',')
-const tempiPronti = (i) => `Serie ${i.durataSerie}" · stimolo ogni ${virgola(i.comparsa)}" per ${virgola(i.durata)}" · ${i.serie} serie · pausa ${i.recupero}"`
+const tempiPronti = (i) => `Serie ${i.durataSerie}" · stimolo ${virgola(i.durata)}"${i.intMax > 0 ? ` + intervallo ${virgola(i.intMin)}-${virgola(i.intMax)}"` : ', uno dopo l\'altro'} · ${i.serie} serie · pausa ${i.recupero}"`
 
 function CardPronta({ voce, onVia, onModifica }) {
   return (
@@ -208,10 +208,8 @@ export default function App() {
     if (id === 'gonogo') extra.azioni = { verde: 'VAI', rosso: 'FERMA' }
     if (id === 'memoria') extra.zone = [1, 2, 3, 4, 5, 6]
     // proposta di partenza per ogni modalità
-    const tempi = { durataSerie: 30, comparsa: 2.5, irregolare: true, durata: 0.8, serie: 3, recupero: 30 }
-    if (id === 'stroop') tempi.durata = 1.2
-    if (id === 'periferica') Object.assign(tempi, { comparsa: 2, durata: 0.5 })
-    if (id === 'audio') tempi.comparsa = 3
+    const tempi = { durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2, serie: 3, recupero: 30 }
+    if (id === 'audio') tempi.intMax = 2.5
     if (id === 'memoria') Object.assign(tempi, { esecuzione: 6, memoriaLung: 3 })
     setImp({ ...DEFAULT, modo: id, ...tempi, ...extra })
     setVoce({ nome: MOD[id].nome, proposta: true })
