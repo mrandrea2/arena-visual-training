@@ -235,6 +235,16 @@ export default function App() {
     window.history.pushState({ s: 'gioco' }, '')
     setSchermata('gioco')
   }
+  // link dall'app delle schede: ?modo=colori apre direttamente la modalità (poi si preme Avvia), ?gioco=<id> un gioco
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(window.location.search)
+      const m = q.get('modo'), g = q.get('gioco')
+      if (m || g) window.history.replaceState(null, '', window.location.pathname)
+      if (m && MOD[m]) apriModo(m)
+      else if (g && GIO[g]) apriGioco(g)
+    } catch (e) { /* link non valido: resta la home */ }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const salvaRecord = (id, punti) => setRecord((r) => ({ ...r, [id]: Math.max(r[id] ?? -Infinity, punti) }))
 
   const via = (p) => {
