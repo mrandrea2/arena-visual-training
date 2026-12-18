@@ -33,7 +33,7 @@ export default function Esecuzione({ stato, imp, onTocco, onPausa, onRiprendi, o
         </button>
       </div>
 
-      {imp.modo === 'periferica' && (fase === 'stimolo' || fase === 'attesa') && (
+      {(imp.modo === 'periferica' || (imp.modo === 'mix' && imp.mixTipi?.includes('periferica'))) && (fase === 'stimolo' || fase === 'attesa') && (
         <div className="fissazione" aria-hidden="true">+</div>
       )}
 

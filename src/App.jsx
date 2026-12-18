@@ -17,6 +17,9 @@ function IconaModo({ id }) {
     case 'colori': return (
       <svg viewBox="0 0 30 30" width={s} height={s}><circle cx="10" cy="11" r="7" fill="#E53935" /><circle cx="20" cy="11" r="7" fill="#FFD200" opacity=".95" /><circle cx="15" cy="20" r="7" fill="#1E5BC6" opacity=".95" /></svg>
     )
+    case 'mix': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><circle cx="8" cy="9" r="6" fill="#E53935" /><g transform="translate(15 2) scale(.13)"><polygon points="50,2 98,52 70,52 70,98 30,98 30,52 2,52" fill="#FFD200" /></g><text x="4" y="28" fontSize="12" fontWeight="800" fill="#fff" fontFamily="inherit">3</text><rect x="17" y="18" width="10" height="10" fill="#1E5BC6" /></svg>
+    )
     case 'frecce': return <Freccia ang={45} colore="#FFD200" size={s} />
     case 'zone': return (
       <svg viewBox="0 0 30 30" width={s} height={s}><rect x="3" y="4" width="24" height="23" fill="none" stroke="#fff" strokeWidth="2" /><line x1="3" y1="12" x2="27" y2="12" stroke="#fff" strokeWidth="1.5" /><rect x="19" y="12.8" width="7.2" height="13.4" fill="#FFD200" /><rect x="1" y="2" width="28" height="2" fill="#fff" /></svg>
@@ -150,6 +153,11 @@ function Home({ onVia, onApri, onModo, onGioco, record }) {
       </Blocco>
 
       <Blocco n="4" titolo="Crea il tuo esercizio" sotto="Scegli il tipo di stimolo: parti da una proposta e la cambi come vuoi.">
+        <button type="button" className="modo-card mix-card" onClick={() => onModo('mix')}>
+          <IconaModo id="mix" />
+          <span className="modo-nome">{MOD.mix.nome}</span>
+          <span className="modo-desc">Frecce, colori, numeri, zone, Go/No-Go, Stroop, periferica: mescola quelli che vuoi nello stesso esercizio.</span>
+        </button>
         {GRUPPI.map((g) => (
           <div key={g.id} className="gruppo">
             <h3>{g.nome}</h3>
@@ -225,6 +233,7 @@ export default function App() {
     const tempi = { durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2, serie: 3, recupero: 30 }
     if (id === 'audio') tempi.intMax = 2.5
     if (id === 'memoria') Object.assign(tempi, { esecuzione: 6, memoriaLung: 3 })
+    if (id === 'mix') Object.assign(extra, { mixTipi: ['frecce', 'colori', 'simboli'], mostraAzione: false })
     setImp({ ...DEFAULT, modo: id, ...tempi, ...extra })
     setVoce({ nome: MOD[id].nome, proposta: true })
     window.history.pushState({ s: 'setup' }, '')

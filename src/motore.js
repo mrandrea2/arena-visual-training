@@ -79,6 +79,14 @@ function parlatoDi(imp, fonte, v) {
 }
 
 export function generaStimolo(imp, prec) {
+  // Mix: a ogni stimolo si pesca uno dei tipi scelti e si usa il suo generatore
+  if (imp.modo === 'mix') {
+    const tipi = imp.mixTipi && imp.mixTipi.length ? imp.mixTipi : ['frecce']
+    const tipo = tipi[Math.floor(Math.random() * tipi.length)]
+    const st = generaStimolo({ ...imp, modo: tipo, misti: false, conflitto: 0 }, prec)
+    if (st) st.tipoMix = tipo
+    return st
+  }
   let st
   switch (imp.modo) {
     case 'frecce':

@@ -42,6 +42,7 @@ export const FOR = Object.fromEntries(FORME.map((f) => [f.id, f]))
 export const LETTERE = 'ABCDEFGHILMNOPRSTUVZ'.split('')
 
 export const MODI = [
+  { id: 'mix', gruppo: 'mix', nome: 'Mix · scegli tu', desc: 'Più tipi di stimolo nello stesso esercizio' },
   { id: 'colori', gruppo: 'reattivita', nome: 'Colori', desc: "Ogni colore è un'azione" },
   { id: 'frecce', gruppo: 'reattivita', nome: 'Frecce', desc: 'Direzione dello spostamento' },
   { id: 'zone', gruppo: 'reattivita', nome: 'Zone del campo', desc: 'Zone 1-6 sul mezzo campo' },
@@ -57,6 +58,9 @@ export const GRUPPI = [
   { id: 'frontali', nome: 'Cognitivi in movimento' },
   { id: 'percezione', nome: 'Percezione e ascolto' },
 ]
+// Tipi che si possono mescolare nella modalità Mix
+export const TIPI_MIX = ['colori', 'frecce', 'zone', 'simboli', 'gonogo', 'stroop', 'periferica']
+
 export const MOD = Object.fromEntries(MODI.map((m) => [m.id, m]))
 
 export const SUONI = [
@@ -69,6 +73,7 @@ export const SUONI = [
 
 export const DEFAULT = {
   modo: 'colori',
+  mixTipi: ['frecce', 'colori', 'simboli'], // tipi di stimolo mescolati nella modalità Mix
   // stimoli
   colori: ['rosso', 'blu', 'giallo', 'verde'],
   azioni: {},

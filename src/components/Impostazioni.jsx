@@ -1,4 +1,4 @@
-import { COL, DIREZIONI, FORME, SUONI, MOD, stimaDurata, problema, numeroStimoli } from '../data.js'
+import { COL, DIREZIONI, FORME, SUONI, MOD, TIPI_MIX, stimaDurata, problema, numeroStimoli } from '../data.js'
 import { Sezione, Riga, Segmenti, Stepper, Interruttore, Cursore, Chips, ChipsColori, SceltaColore } from './Controlli.jsx'
 import { Freccia, Forma } from './Stimolo.jsx'
 import { elementiFonte } from '../motore.js'
@@ -57,18 +57,18 @@ function Azioni({ imp, set, ids }) {
   )
 }
 
-function Stimoli({ imp, set }) {
+function Stimoli({ imp, set, titolo }) {
   switch (imp.modo) {
     case 'colori':
       return (
-        <Sezione titolo="Stimoli" nota="Scegli i colori e, se vuoi, l'azione collegata a ciascuno (es. «Muro in 4»).">
+        <Sezione titolo={titolo || 'Stimoli'} nota="Scegli i colori e, se vuoi, l'azione collegata a ciascuno (es. «Muro in 4»).">
           <ChipsColori scelti={imp.colori} onChange={(v) => set({ colori: v })} />
           <Azioni imp={imp} set={set} ids={imp.colori} />
         </Sezione>
       )
     case 'frecce':
       return (
-        <Sezione titolo="Stimoli">
+        <Sezione titolo={titolo || 'Stimoli'}>
           <p className="etichetta-blocco">Direzioni</p>
           <SceltaDirezioni imp={imp} set={set} />
           {imp.inversoPerc === 0 && (<>
@@ -80,15 +80,17 @@ function Stimoli({ imp, set }) {
           <Riga etichetta="Frecce al contrario" aiuto="Freccia verde = dove indica, rossa = dalla parte opposta">
             <Cursore valore={imp.inversoPerc} min={0} max={70} onChange={(v) => set({ inversoPerc: v })} formato={(v) => (v ? `${v}%` : 'no')} />
           </Riga>
-          <Riga etichetta="Mescola con i colori" aiuto="A volte freccia, a volte colore a schermo pieno">
-            <Interruttore valore={imp.misti} onChange={(v) => set({ misti: v })} etichetta="Mescola con i colori" />
-          </Riga>
-          {imp.misti && <ChipsColori scelti={imp.colori} onChange={(v) => set({ colori: v })} />}
+          {!imp.inMix && (<>
+            <Riga etichetta="Mescola con i colori" aiuto="A volte freccia, a volte colore a schermo pieno">
+              <Interruttore valore={imp.misti} onChange={(v) => set({ misti: v })} etichetta="Mescola con i colori" />
+            </Riga>
+            {imp.misti && <ChipsColori scelti={imp.colori} onChange={(v) => set({ colori: v })} />}
+          </>)}
         </Sezione>
       )
     case 'zone':
       return (
-        <Sezione titolo="Stimoli">
+        <Sezione titolo={titolo || 'Stimoli'}>
           <p className="etichetta-blocco">Zone da accendere</p>
           <SceltaZone imp={imp} set={set} />
           <p className="etichetta-blocco">Colore della zona</p>
@@ -97,7 +99,7 @@ function Stimoli({ imp, set }) {
       )
     case 'simboli':
       return (
-        <Sezione titolo="Stimoli">
+        <Sezione titolo={titolo || 'Stimoli'}>
           <SceltaSimboli imp={imp} set={set} />
           <p className="etichetta-blocco">Colori</p>
           <ChipsColori scelti={imp.simboloColori} onChange={(v) => set({ simboloColori: v })} />
@@ -105,7 +107,7 @@ function Stimoli({ imp, set }) {
       )
     case 'gonogo':
       return (
-        <Sezione titolo="Stimoli" nota="L'atleta reagisce ai colori GO e resta ferma ai colori NO-GO.">
+        <Sezione titolo={titolo || 'Stimoli'} nota="L'atleta reagisce ai colori GO e resta ferma ai colori NO-GO.">
           <p className="etichetta-blocco">Colori GO</p>
           <ChipsColori scelti={imp.goColori} onChange={(v) => set({ goColori: v })} escludi={imp.nogoColori} />
           <p className="etichetta-blocco">Colori NO-GO</p>
@@ -119,21 +121,21 @@ function Stimoli({ imp, set }) {
       )
     case 'stroop':
       return (
-        <Sezione titolo="Stimoli" nota="Compare il nome di un colore scritto con un altro colore: conta il colore della scritta.">
+        <Sezione titolo={titolo || 'Stimoli'} nota="Compare il nome di un colore scritto con un altro colore: conta il colore della scritta.">
           <ChipsColori scelti={imp.stroopColori} min={3} onChange={(v) => set({ stroopColori: v })} escludi={imp.sfondo === 'chiaro' ? ['bianco'] : []} />
           <Riga etichetta="Parola e colore uguali"><Cursore valore={imp.stroopCongruenti} min={0} max={60} onChange={(v) => set({ stroopCongruenti: v })} formato={(v) => `${v}%`} /></Riga>
         </Sezione>
       )
     case 'periferica':
       return (
-        <Sezione titolo="Stimoli" nota="Lo sguardo resta sulla croce al centro: i colori compaiono vicino ai bordi.">
+        <Sezione titolo={titolo || 'Stimoli'} nota="Lo sguardo resta sulla croce al centro: i colori compaiono vicino ai bordi.">
           <ChipsColori scelti={imp.perifColori} onChange={(v) => set({ perifColori: v })} />
           <Riga etichetta="Grandezza"><Segmenti piccolo valore={imp.perifDim} onChange={(v) => set({ perifDim: v })} opzioni={[{ id: 'S', nome: 'Piccolo' }, { id: 'M', nome: 'Medio' }, { id: 'L', nome: 'Grande' }]} /></Riga>
         </Sezione>
       )
     case 'memoria':
       return (
-        <Sezione titolo="Stimoli" nota="Compare una sequenza, poi «VAI»: l'atleta la esegue nell'ordine giusto.">
+        <Sezione titolo={titolo || 'Stimoli'} nota="Compare una sequenza, poi «VAI»: l'atleta la esegue nell'ordine giusto.">
           <Riga etichetta="Sequenza di">
             <Segmenti valore={imp.memoriaFonte} onChange={(v) => set({ memoriaFonte: v })}
               opzioni={[{ id: 'zone', nome: 'Zone' }, { id: 'colori', nome: 'Colori' }, { id: 'frecce', nome: 'Frecce' }]} />
@@ -147,7 +149,7 @@ function Stimoli({ imp, set }) {
       )
     case 'audio':
       return (
-        <Sezione titolo="Stimoli" nota="Il telefono può stare alle spalle dell'atleta: i comandi arrivano solo dal suono.">
+        <Sezione titolo={titolo || 'Stimoli'} nota="Il telefono può stare alle spalle dell'atleta: i comandi arrivano solo dal suono.">
           <Riga etichetta="Comandi">
             <Segmenti valore={imp.audioFonte} onChange={(v) => set({ audioFonte: v })}
               opzioni={[{ id: 'frecce', nome: 'Direzioni' }, { id: 'colori', nome: 'Colori' }, { id: 'zone', nome: 'Zone' }, { id: 'simboli', nome: 'Numeri' }]} />
@@ -165,10 +167,11 @@ function Stimoli({ imp, set }) {
 }
 
 function Visualizzazione({ imp, set }) {
+  const mixHa = (t) => imp.modo === 'mix' && imp.mixTipi.includes(t)
   const m = imp.modo
   if (m === 'audio' && !imp.audioMostra) return null
-  const conPieno = m === 'colori' || m === 'gonogo'
-  const conPos = (conPieno && imp.visual === 'simbolo') || ['frecce', 'simboli', 'stroop'].includes(m) || (m === 'memoria' && imp.memoriaFonte !== 'zone') || (m === 'audio' && imp.audioFonte !== 'zone')
+  const conPieno = m === 'colori' || m === 'gonogo' || mixHa('colori') || mixHa('gonogo')
+  const conPos = (conPieno && imp.visual === 'simbolo') || ['frecce', 'simboli', 'stroop'].includes(m) || ['frecce', 'simboli', 'stroop'].some(mixHa) || (m === 'memoria' && imp.memoriaFonte !== 'zone') || (m === 'audio' && imp.audioFonte !== 'zone')
   const conDim = conPos || (m === 'memoria' && imp.memoriaFonte !== 'zone')
   return (
     <Sezione titolo="Visualizzazione" apribile aperta={false} riassunto={imp.sfondo === 'chiaro' ? 'Sfondo chiaro' : 'Sfondo scuro'}>
@@ -311,7 +314,15 @@ export default function Impostazioni({ imp, set, voce, onIndietro, onAvvia }) {
       {voce.proposta && (
         <p className="proposta">Qui sotto c'è la mia proposta: puoi avviare subito oppure cambiare quello che vuoi.</p>
       )}
-      <Stimoli imp={imp} set={set} />
+      {imp.modo === 'mix' ? (
+        <>
+          <Sezione titolo="Tipi di stimolo" nota="Scegli quali stimoli mescolare: a ogni comparsa l'app ne pesca uno a caso tra questi.">
+            <Chips elementi={TIPI_MIX.map((t) => ({ id: t, nome: MOD[t].nome }))} scelti={imp.mixTipi}
+              onChange={(v) => set({ mixTipi: TIPI_MIX.filter((t) => v.includes(t)) })} />
+          </Sezione>
+          {imp.mixTipi.map((t) => <Stimoli key={t} imp={{ ...imp, modo: t, inMix: true }} set={set} titolo={MOD[t].nome} />)}
+        </>
+      ) : <Stimoli imp={imp} set={set} />}
       <Tempi imp={imp} set={set} />
       <Suono imp={imp} set={set} />
       <Visualizzazione imp={imp} set={set} />

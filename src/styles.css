@@ -447,3 +447,4 @@ button { user-select: none; -webkit-user-select: none; }
 .fine-gioco .azioni-fine { margin-top: 14px; }
 .fine-gioco > .tabella { margin-top: 16px; text-align: left; }
 .sezione-corpo .tabella { background: transparent; padding: 0; }
+.mix-card { width: 100%; min-height: 0; margin-bottom: 14px; border: 1.5px solid rgba(255, 210, 0, .55); background: rgba(255, 210, 0, .07); }
