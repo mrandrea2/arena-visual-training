@@ -32,6 +32,8 @@ Web app per smartphone di visual training. React 18 + Vite 4, una sola pagina, n
 - Pronti: 1" visibile, uno dopo l'altro, serie 25", 3 serie, pausa 30". Altri: 0,8" visibile, intervallo da almeno 1".
 - Freccia verde = segui, rossa = al contrario. Test di reazione: tocca solo il giallo (0,8"), altri colori veloci (0,35").
 - Giochi: istruzioni con esempi ✓/✕, punti, combo, stelle (70/85/95%), record di oggi non salvato, testi «In campo» con esempi dello sport, «non è un test diagnostico».
+- Risultati dei giochi: grafico dei tempi di risposta (ms) prova per prova con media mobile, errori segnati con ✕ e medie di inizio e fine; andamento (calo / stabile / miglioramento, primo terzo contro ultimo terzo); tempi dopo gli errori; Stroop, Flanker e cambio di regola con media, mediana ed errori per condizione e sequenze di due trucchi di fila; SART con il ritmo prima degli errori sul 3 (`analisi` in giochi.js, `components/Grafico.jsx`).
+- Frecce spesse e grandi.
 - Caratteri grandi, niente elementi «da IA», niente link.
 
 ## Prove prima di pubblicare
