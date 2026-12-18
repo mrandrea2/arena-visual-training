@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { DEFAULT, MODI, GRUPPI, VELOCI, PALLAVOLO, FRONTALI, MOD, problema } from './data.js'
+import { DEFAULT, MODI, GRUPPI, VELOCI, PALLAVOLO, MOD, problema } from './data.js'
+import { GIOCHI, GIO } from './giochi.js'
+import Gioco from './components/Gioco.jsx'
 import { creaMotore } from './motore.js'
 import { sbloccaAudio, impostaVolume, zittisci } from './audio.js'
 import Impostazioni from './components/Impostazioni.jsx'
@@ -97,7 +99,7 @@ function Blocco({ n, titolo, sotto, children }) {
   )
 }
 
-function Home({ onVia, onApri, onModo }) {
+function Home({ onVia, onApri, onModo, onGioco, record }) {
   return (
     <div className="pagina home">
       <header className="testata">
@@ -121,19 +123,29 @@ function Home({ onVia, onApri, onModo }) {
         </div>
       </Blocco>
 
-      <Blocco n="3" titolo="Funzioni frontali" sotto="Allenare la testa: attenzione, decisione, memoria.">
+      <Blocco n="3" titolo="Funzioni cognitive" sotto="Giochi da fare da fermi, col telefono in mano: 1-2 minuti, con punteggio.">
         <div className="spiega">
           <p>Non allenano le gambe ma la testa: quello che fa decidere bene e in fretta in partita.</p>
           <ul className="spiega-lista">
-            <li><b>Attenzione</b>: guardare la cosa giusta al momento giusto. La rincorsa dell'attaccante, non la palla; l'alzatrice, non il pubblico.</li>
-            <li><b>Inibizione</b>: fermare un movimento già partito. Il centrale che non salta sulla finta di primo tempo.</li>
-            <li><b>Flessibilità</b>: cambiare piano in un attimo. La palla che tocca il muro o il nastro e cambia traiettoria.</li>
-            <li><b>Memoria di lavoro</b>: tenere in testa le informazioni mentre giochi. La chiamata dell'alzatrice, la rotazione, dove attacca la loro opposta.</li>
+            <li><b>Attenzione</b>: guardare la cosa giusta al momento giusto e restare concentrate fino alla fine dell'azione.</li>
+            <li><b>Controllo</b>: non farsi ingannare dalla finta e fermare un movimento già partito.</li>
+            <li><b>Flessibilità</b>: cambiare piano in un attimo, come quando la palla tocca il muro o il nastro.</li>
+            <li><b>Memoria di lavoro</b>: tenere in testa la chiamata dell'alzatrice e la rotazione avversaria.</li>
           </ul>
-          <p className="tenue">Rendono di più a testa fresca: nel riscaldamento o tra due esercizi tecnici.</p>
+          <p className="tenue">Ogni gioco è la versione breve di un test usato nella ricerca. Rendono di più a testa fresca.</p>
         </div>
         <div className="preset">
-          {FRONTALI.map((p) => <CardImposta key={p.id} voce={p} onClick={() => onApri(p)} />)}
+          {GIOCHI.map((g) => (
+            <button key={g.id} type="button" className="preset-card" onClick={() => onGioco(g.id)}>
+              <span className="preset-testo">
+                <span className="card-tag">{g.funzione}</span>
+                <span className="preset-nome">{g.nome}</span>
+                <span className="preset-desc">{g.regole[g.regole.length - 1]}</span>
+                <span className="preset-tempi">{g.durata} min · {g.base.split(' · ')[0]}{record[g.id] != null ? ` · record di oggi ${record[g.id]}` : ''}</span>
+              </span>
+              <span className="imposta">Gioca ›</span>
+            </button>
+          ))}
         </div>
       </Blocco>
 
@@ -180,6 +192,8 @@ export default function App() {
   const motore = useRef(null)
   const riavvio = useRef(false)
   const wake = useRef(null)
+  const [gioco, setGioco] = useState(null)
+  const [record, setRecord] = useState({}) // solo in memoria
 
   const set = (patch) => setImp((p) => ({ ...p, ...patch }))
 
@@ -216,6 +230,13 @@ export default function App() {
     window.history.pushState({ s: 'setup' }, '')
     setSchermata('setup')
   }
+  const apriGioco = (id) => {
+    setGioco(id)
+    window.history.pushState({ s: 'gioco' }, '')
+    setSchermata('gioco')
+  }
+  const salvaRecord = (id, punti) => setRecord((r) => ({ ...r, [id]: Math.max(r[id] ?? -Infinity, punti) }))
+
   const via = (p) => {
     const i = daVoce(p)
     setImp(i)
@@ -265,7 +286,10 @@ export default function App() {
 
   return (
     <>
-      {schermata === 'home' && <Home onVia={via} onApri={apri} onModo={apriModo} />}
+      {schermata === 'home' && <Home onVia={via} onApri={apri} onModo={apriModo} onGioco={apriGioco} record={record} />}
+      {schermata === 'gioco' && gioco && (
+        <Gioco key={gioco} gioco={GIO[gioco]} record={record[gioco]} onRecord={salvaRecord} onEsci={() => setSchermata('home')} />
+      )}
       {schermata === 'setup' && (
         <Impostazioni imp={imp} set={set} voce={voce} onIndietro={() => window.history.back()} onAvvia={() => avvia()} />
       )}

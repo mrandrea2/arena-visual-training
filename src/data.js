@@ -54,7 +54,7 @@ export const MODI = [
 ]
 export const GRUPPI = [
   { id: 'reattivita', nome: 'Reattività' },
-  { id: 'frontali', nome: 'Funzioni frontali' },
+  { id: 'frontali', nome: 'Cognitivi in movimento' },
   { id: 'percezione', nome: 'Percezione e ascolto' },
 ]
 export const MOD = Object.fromEntries(MODI.map((m) => [m.id, m]))
@@ -84,6 +84,7 @@ export const DEFAULT = {
   goColori: ['verde'],
   nogoColori: ['rosso'],
   nogoPerc: 30,
+  durataNogo: 0, // 0 = come gli altri stimoli
   stroopColori: ['rosso', 'blu', 'giallo', 'verde'],
   stroopCongruenti: 25,
   perifColori: ['giallo', 'rosso'],
@@ -182,45 +183,13 @@ export const PALLAVOLO = [
   },
   {
     id: 'reazione',
-    nome: 'Tempo di reazione · test',
-    desc: 'Tocca lo schermo appena diventa giallo: misura i millisecondi.',
-    imp: { modo: 'colori', colori: ['giallo'], azioni: {}, visual: 'pieno', suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1.5, intMax: 4, serie: 2, recupero: 20, risposta: 'tocco', noRipetizioni: false },
-  },
-]
-
-// Funzioni frontali: esercizi con spiegazione, si aprono con una proposta di impostazioni
-export const FRONTALI = [
-  {
-    id: 'gonogo',
-    funzione: 'Inibizione',
-    nome: 'Vai o fermati',
-    desc: 'Coni colorati: ogni colore = vai a quel cono. ROSSO = resta ferma.',
-    perche: 'In campo: il centrale che non salta sulla finta di primo tempo, la difesa che non si butta sulla palla che va fuori.',
-    imp: { modo: 'gonogo', goColori: ['blu', 'giallo', 'verde'], nogoColori: ['rosso'], nogoPerc: 25, azioni: {}, mostraAzione: false, suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5, serie: 3, recupero: 30 },
-  },
-  {
-    id: 'inverso',
-    funzione: 'Flessibilità',
-    nome: 'Cambio di regola',
-    desc: 'Freccia VERDE = vai dove indica. Freccia ROSSA = vai dalla parte opposta. Con il tempo per spostarsi davvero.',
-    perche: 'In campo: la palla deviata dal muro o dal nastro che cambia direzione e va inseguita subito dall\u2019altra parte.',
-    imp: { modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], inversoPerc: 50, suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5, serie: 3, recupero: 30 },
-  },
-  {
-    id: 'stroop',
-    funzione: 'Attenzione',
-    nome: 'Leggi il colore',
-    desc: 'Compare il nome di un colore scritto con un altro colore: conta il colore della scritta.',
-    perche: 'In campo: leggere la spalla e la rincorsa dell\u2019attaccante senza farsi ingannare dal braccio o dalla finta.',
-    imp: { modo: 'stroop', stroopColori: ['rosso', 'blu', 'giallo', 'verde'], stroopCongruenti: 25, suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2, serie: 3, recupero: 30 },
-  },
-  {
-    id: 'memoria',
-    funzione: 'Memoria di lavoro',
-    nome: 'Ricorda la sequenza',
-    desc: 'Compaiono 3 frecce una dopo l\u2019altra, poi «VAI»: si eseguono nello stesso ordine.',
-    perche: 'In campo: ricordare la chiamata dell\u2019alzatrice e la rotazione avversaria mentre ci si sposta per il muro.',
-    imp: { modo: 'memoria', memoriaFonte: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], memoriaLung: 3, esecuzione: 6, durata: 0.8, suono: 'beep', durataSerie: 30, serie: 3, recupero: 30 },
+    nome: 'Tempo di reazione · solo giallo',
+    desc: 'Tocca lo schermo SOLO quando diventa GIALLO. Gli altri colori passano veloci: non toccarli.',
+    imp: {
+      modo: 'gonogo', goColori: ['giallo'], nogoColori: ['rosso', 'blu', 'verde', 'viola'], nogoPerc: 50, durataNogo: 0.35,
+      azioni: {}, mostraAzione: false, visual: 'pieno', suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5,
+      serie: 2, recupero: 20, risposta: 'tocco',
+    },
   },
 ]
 

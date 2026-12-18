@@ -356,3 +356,58 @@ button { user-select: none; -webkit-user-select: none; }
 @media (max-width: 520px) {
   .preset-card .preset-icona, .pronta .preset-icona { display: none; }
 }
+
+/* ---------- Giochi delle funzioni cognitive ---------- */
+.regole { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; font-size: 18px; line-height: 1.4; font-weight: 500; }
+.regole li::marker { color: var(--oro); font-family: var(--titolo); font-weight: 800; }
+.esempi { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.esempio { background: #050B18; border-radius: 14px; overflow: hidden; border: 2px solid transparent; }
+.esempio.si { border-color: rgba(34, 164, 71, .7); }
+.esempio.no { border-color: rgba(229, 57, 53, .7); }
+.esempio-vista { height: 110px; display: grid; place-items: center; color: #fff; }
+.esempio-azione { font-family: var(--titolo); font-weight: 700; font-size: 18px; text-align: center; padding: 8px 6px; letter-spacing: .02em; }
+.esempio.si .esempio-azione { background: rgba(34, 164, 71, .25); color: #9BE8AE; }
+.esempio.no .esempio-azione { background: rgba(229, 57, 53, .22); color: #FFB0AD; }
+.record { font-size: 18px; color: var(--oro); margin: 14px 0 0; }
+.record.centro { text-align: center; }
+.barra-sopra.centro { text-align: center; }
+
+.gioco { position: fixed; inset: 0; z-index: 50; background: #050B18; display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.g-testa { position: relative; display: flex; align-items: center; gap: 10px; padding: calc(env(safe-area-inset-top) + 10px) 14px 8px; }
+.g-punti { display: flex; align-items: baseline; gap: 6px; font-family: var(--titolo); }
+.g-punti span { font-size: 44px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.g-punti small { font-size: 16px; color: var(--tenue); font-weight: 600; }
+.g-combo { font-family: var(--titolo); font-weight: 800; font-size: 20px; color: var(--notte); background: var(--oro); padding: 4px 10px; border-radius: 99px; animation: salta .35s ease-out; }
+.g-esci { margin-left: auto; border: 0; background: rgba(255,255,255,.12); color: #fff; font-family: var(--titolo); font-weight: 700; font-size: 18px; padding: 10px 16px; border-radius: 99px; }
+.g-flash { position: absolute; left: 14px; top: calc(env(safe-area-inset-top) + 58px); font-family: var(--titolo); font-weight: 800; font-size: 30px; animation: sale .7s ease-out forwards; pointer-events: none; }
+.g-flash.buono { color: #5BE37E; }
+.g-flash.male { color: #FF6B66; }
+.g-tempo { height: 6px; margin: 0 14px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; }
+.g-tempo span { display: block; height: 100%; background: var(--oro); transition: width .3s linear; }
+.g-area { flex: 1; display: grid; place-items: center; color: #fff; min-height: 0; }
+.g-cifra { font-family: var(--titolo); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+.g-maschera { width: 30vmin; height: 30vmin; color: rgba(255,255,255,.55); }
+.g-flanker { display: flex; gap: 1.5vw; align-items: center; }
+.g-parola { font-family: var(--titolo); font-weight: 800; letter-spacing: .02em; line-height: 1; }
+.g-sequenza { font-family: var(--titolo); font-weight: 800; font-size: 30px; letter-spacing: .06em; }
+.g-bordo { position: fixed; inset: 0; pointer-events: none; border: 8px solid; animation: svanisce .35s ease-out forwards; }
+.g-bordo.buono { border-color: rgba(91, 227, 126, .8); }
+.g-bordo.male { border-color: rgba(255, 107, 102, .9); }
+.g-tasti { display: flex; gap: 12px; padding: 12px 14px calc(env(safe-area-inset-bottom) + 16px); min-height: 30vh; }
+.g-tocco { flex: 1; display: grid; place-items: center; border: 2px dashed rgba(255, 210, 0, .5); border-radius: 22px; font-family: var(--titolo); font-weight: 800; font-size: 34px; color: var(--oro); letter-spacing: .06em; text-transform: uppercase; }
+.g-tasto { flex: 1; border: 0; border-radius: 22px; background: var(--carta); color: #fff; font-size: 64px; display: grid; place-items: center; }
+.g-tasto:active { background: var(--blu); transform: scale(.98); }
+.g-colori { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.g-colore { border: 0; border-radius: 20px; min-height: 13vh; box-shadow: inset 0 0 0 3px rgba(255,255,255,.15); }
+.g-colore:active { transform: scale(.96); filter: brightness(1.2); }
+@keyframes sale { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-26px); } }
+@keyframes svanisce { from { opacity: 1; } to { opacity: 0; } }
+@keyframes salta { from { transform: scale(1.3); } to { transform: scale(1); } }
+
+.fine-gioco { text-align: center; padding-top: calc(env(safe-area-inset-top) + 30px); }
+.fine-punti { font-family: var(--titolo); font-size: 96px; font-weight: 800; line-height: 1; color: var(--oro); margin-top: 6px; }
+.fine-etichetta { font-family: var(--titolo); font-size: 22px; color: var(--tenue); text-transform: uppercase; letter-spacing: .2em; }
+.stelle { font-size: 54px; letter-spacing: 8px; margin: 8px 0 4px; color: rgba(255,255,255,.15); }
+.stelle .on { color: var(--oro); }
+.fine-gioco .tabella { text-align: left; margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .g-flash, .g-bordo, .g-combo { animation: none; } }

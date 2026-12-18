@@ -272,8 +272,9 @@ export function creaMotore(imp, aggiorna) {
             vibra()
             // resta visibile per la sua durata; se la durata arriva al prossimo stimolo, resta fino a lì
             const prossimo = i < tempi.length ? tempi[i] : fineSerie
-            if (imp.durata > 0 && imp.durata * 1000 < prossimo - orologio - 40) {
-              await attendi(imp.durata * 1000)
+            const visibile = st.nogo && imp.durataNogo > 0 ? imp.durataNogo : imp.durata
+            if (visibile > 0 && visibile * 1000 < prossimo - orologio - 40) {
+              await attendi(visibile * 1000)
               mostra({ fase: 'attesa', stimolo: null })
             }
           }

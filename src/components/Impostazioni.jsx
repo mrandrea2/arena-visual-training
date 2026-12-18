@@ -110,6 +110,9 @@ function Stimoli({ imp, set }) {
           <ChipsColori scelti={imp.goColori} onChange={(v) => set({ goColori: v })} escludi={imp.nogoColori} />
           <p className="etichetta-blocco">Colori NO-GO</p>
           <ChipsColori scelti={imp.nogoColori} onChange={(v) => set({ nogoColori: v })} escludi={imp.goColori} />
+          <Riga etichetta="Durata dei colori NO-GO" aiuto="Più corta = passano veloci">
+            <Stepper valore={imp.durataNogo || imp.durata} min={0.2} max={3} passo={0.05} decimali={2} formato={(v) => `${v.toFixed(2).replace('.', ',')} s`} onChange={(v) => set({ durataNogo: v })} />
+          </Riga>
           <Riga etichetta="Frequenza NO-GO"><Cursore valore={imp.nogoPerc} min={10} max={60} onChange={(v) => set({ nogoPerc: v })} formato={(v) => `${v}%`} /></Riga>
           <Azioni imp={imp} set={set} ids={[...imp.goColori, ...imp.nogoColori]} />
         </Sezione>
