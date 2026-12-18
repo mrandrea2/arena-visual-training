@@ -1,93 +1,140 @@
 import { useEffect, useRef, useState } from 'react'
-import { BASE, PRONTI, FRONTALI } from './data.js'
+import { DEFAULT, MODI, GRUPPI, VELOCI, FRONTALI, MOD, problema } from './data.js'
 import { creaMotore } from './motore.js'
 import { sbloccaAudio, impostaVolume, zittisci } from './audio.js'
-import Scheda from './components/Scheda.jsx'
+import Impostazioni from './components/Impostazioni.jsx'
 import Esecuzione from './components/Esecuzione.jsx'
+import Risultati from './components/Risultati.jsx'
+import { Freccia, Forma } from './components/Stimolo.jsx'
 
 // Tutto resta solo in memoria: niente localStorage, niente server.
 
-const Firma = () => <footer className="firma">Creato da Andrea Bertelli</footer>
+function IconaModo({ id }) {
+  const s = 30
+  switch (id) {
+    case 'colori': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><circle cx="10" cy="11" r="7" fill="#E53935" /><circle cx="20" cy="11" r="7" fill="#FFD200" opacity=".95" /><circle cx="15" cy="20" r="7" fill="#1E5BC6" opacity=".95" /></svg>
+    )
+    case 'frecce': return <Freccia ang={45} colore="#FFD200" size={s} />
+    case 'zone': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><rect x="3" y="4" width="24" height="23" fill="none" stroke="#fff" strokeWidth="2" /><line x1="3" y1="12" x2="27" y2="12" stroke="#fff" strokeWidth="1.5" /><rect x="19" y="12.8" width="7.2" height="13.4" fill="#FFD200" /><rect x="1" y="2" width="28" height="2" fill="#fff" /></svg>
+    )
+    case 'simboli': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><text x="2" y="23" fontSize="20" fontWeight="800" fill="#fff" fontFamily="inherit">4</text><g transform="translate(14 8) scale(.15)"><polygon points="50,6 95,90 5,90" fill="#FFD200" /></g></svg>
+    )
+    case 'gonogo': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><circle cx="9" cy="15" r="7" fill="#22A447" /><circle cx="21" cy="15" r="7" fill="#E53935" /></svg>
+    )
+    case 'stroop': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><text x="2" y="21" fontSize="17" fontWeight="900" fill="#29B6F6" fontFamily="inherit">A</text><text x="15" y="21" fontSize="17" fontWeight="900" fill="#E53935" fontFamily="inherit">a</text></svg>
+    )
+    case 'periferica': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><rect x="2" y="2" width="26" height="26" rx="4" fill="none" stroke="rgba(255,255,255,.5)" strokeWidth="1.5" /><path d="M15 11v8M11 15h8" stroke="#fff" strokeWidth="2" /><circle cx="6" cy="7" r="3" fill="#FFD200" /><circle cx="24" cy="23" r="3" fill="#E53935" /></svg>
+    )
+    case 'memoria': return (
+      <svg viewBox="0 0 30 30" width={s} height={s}><text x="2" y="20" fontSize="12" fontWeight="800" fill="#fff" fontFamily="inherit">1</text><text x="11" y="20" fontSize="12" fontWeight="800" fill="#FFD200" fontFamily="inherit">2</text><text x="20" y="20" fontSize="12" fontWeight="800" fill="#fff" fontFamily="inherit">3</text></svg>
+    )
+    case 'audio': return (
+      <svg viewBox="0 0 24 24" width={s} height={s}><path fill="#FFD200" d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z" /></svg>
+    )
+    default: return <Forma id="cerchio" colore="#fff" size={s} />
+  }
+}
 
-function Card({ voce, onClick, etichetta }) {
+function Firma() {
+  return <footer className="firma">Creato da Andrea Bertelli</footer>
+}
+
+function CardPronta({ voce, onVia, onModifica }) {
   return (
-    <button type="button" className="card" onClick={onClick}>
-      <span className="card-testo">
-        {etichetta && <span className="card-tag">{etichetta}</span>}
-        <span className="card-nome">{voce.nome}</span>
-        <span className="card-desc">{voce.desc}</span>
-      </span>
-      <span className="freccina">›</span>
-    </button>
+    <div className="pronta">
+      <button type="button" className="pronta-via" onClick={onVia}>
+        <span className="preset-icona"><IconaModo id={voce.imp.modo} /></span>
+        <span className="preset-testo">
+          {voce.funzione && <span className="card-tag">{voce.funzione}</span>}
+          <span className="preset-nome">{voce.nome}</span>
+          <span className="preset-desc">{voce.desc}</span>
+          {voce.perche && <span className="preset-perche">{voce.perche}</span>}
+        </span>
+        <span className="play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 5v14l12-7z" /></svg>
+        </span>
+      </button>
+      <button type="button" className="pronta-modifica" onClick={onModifica}>Modifica tempi e opzioni</button>
+    </div>
   )
 }
 
-function Home({ apri }) {
+function Home({ onVia, onApri, onModo }) {
   return (
-    <div className="pagina">
+    <div className="pagina home">
       <header className="testata">
         <div className="logo-box"><img src="/logo-arena.png" alt="Arena Volley Team Verona" /></div>
         <div>
           <div className="sopratitolo">Pallavolo</div>
           <h1>Visual Training</h1>
+          <p className="sottotitolo">Stimoli visivi e sonori per reattività, lettura e decisione</p>
         </div>
       </header>
 
       <section className="sezione">
-        <h2>Esercizi pronti</h2>
-        <div className="lista">
-          {PRONTI.map((p) => <Card key={p.id} voce={p} onClick={() => apri(p, false)} />)}
+        <h2>Modalità veloce</h2>
+        <p className="nota spazio">Tocca e parte: 3 secondi per prepararsi.</p>
+        <div className="preset">
+          {VELOCI.map((p) => <CardPronta key={p.id} voce={p} onVia={() => onVia(p)} onModifica={() => onApri(p)} />)}
         </div>
       </section>
 
       <section className="sezione">
         <h2>Funzioni frontali</h2>
         <div className="spiega">
-          <p>La parte frontale del cervello decide in fretta cosa fare: <b>ferma</b> un movimento sbagliato, <b>cambia regola</b> al volo e <b>tiene a mente</b> le informazioni mentre ci si muove. Sono tre capacità allenabili, una per esercizio.</p>
+          <p>La parte frontale del cervello decide in fretta cosa fare: <b>ferma</b> un movimento sbagliato, <b>cambia regola</b> al volo, <b>sceglie</b> l'informazione giusta e <b>tiene a mente</b> ciò che serve mentre ci si muove. Ogni esercizio allena una di queste capacità.</p>
         </div>
-        <div className="lista">
-          {FRONTALI.map((p) => <Card key={p.id} voce={p} etichetta={p.funzione} onClick={() => apri(p, false)} />)}
+        <div className="preset">
+          {FRONTALI.map((p) => <CardPronta key={p.id} voce={p} onVia={() => onVia(p)} onModifica={() => onApri(p)} />)}
         </div>
       </section>
 
       <section className="sezione">
-        <h2>Crea il tuo</h2>
-        <button type="button" className="card crea" onClick={() => apri({ id: 'tuo', nome: 'Il tuo esercizio', imp: {} }, true)}>
-          <span className="card-testo">
-            <span className="card-nome">Scegli stimoli e tempi</span>
-            <span className="card-desc">Frecce, numeri o colori · visivo, sonoro o entrambi</span>
-          </span>
-          <span className="freccina">›</span>
-        </button>
+        <h2>Crea il tuo esercizio</h2>
+        {GRUPPI.map((g) => (
+          <div key={g.id} className="gruppo">
+            <h3>{g.nome}</h3>
+            <div className="modi">
+              {MODI.filter((m) => m.gruppo === g.id).map((m) => (
+                <button key={m.id} type="button" className="modo-card" onClick={() => onModo(m.id)}>
+                  <IconaModo id={m.id} />
+                  <span className="modo-nome">{m.nome}</span>
+                  <span className="modo-desc">{m.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
       </section>
 
-      <p className="nota centro">Non viene salvato nulla: tutto si cancella chiudendo l'app.</p>
+      <p className="nota centro">Non viene salvato nulla: impostazioni e risultati si cancellano chiudendo l'app.</p>
       <Firma />
     </div>
   )
 }
 
-function Fine({ ris, voce, onRipeti, onModifica, onHome }) {
-  const fatte = new Set(ris.fatti.map((f) => f.serie)).size
-  return (
-    <div className="pagina fine">
-      <div className="fine-titolo">{ris.completato ? 'Finito!' : 'Interrotto'}</div>
-      <div className="fine-sotto">{voce.nome} · {fatte} serie · {ris.fatti.length} stimoli</div>
-      <div className="azioni-fine">
-        <button type="button" className="btn-avvia grande" onClick={onRipeti}>Ripeti</button>
-        <button type="button" className="btn-secondario" onClick={onModifica}>Cambia tempi</button>
-        <button type="button" className="btn-testo" onClick={onHome}>Home</button>
-      </div>
-      <Firma />
-    </div>
-  )
+function pulisci(imp) {
+  const p = { ...imp }
+  if (p.sfondo === 'chiaro') {
+    const s = p.stroopColori.filter((c) => c !== 'bianco')
+    if (s.length >= 3) p.stroopColori = s
+  }
+  if (p.modo === 'audio' && !['toni', 'voce', 'voce_beep'].includes(p.suono)) p.suono = 'voce'
+  if (p.modo === 'memoria') p.risposta = 'nessuna'
+  if (p.intMin > p.intMax) p.intMin = p.intMax
+  return p
 }
 
 export default function App() {
   const [schermata, setSchermata] = useState('home')
-  const [voce, setVoce] = useState(null)
-  const [personalizza, setPersonalizza] = useState(false)
-  const [imp, setImp] = useState(BASE)
+  const [imp, setImp] = useState(DEFAULT)
+  const [voce, setVoce] = useState({ nome: '' })
   const [stato, setStato] = useState(null)
   const [ris, setRis] = useState(null)
   const motore = useRef(null)
@@ -108,12 +155,28 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop)
   }, [schermata])
 
-  const apri = (v, pers) => {
-    setVoce(v)
-    setPersonalizza(pers)
-    setImp({ ...BASE, ...v.imp })
-    window.history.pushState({ s: 'scheda' }, '')
-    setSchermata('scheda')
+  const daVoce = (p) => ({ ...DEFAULT, ...p.imp, azioni: { ...(p.imp.azioni || {}) } })
+
+  const apri = (p) => {
+    setImp(daVoce(p))
+    setVoce(p)
+    window.history.pushState({ s: 'setup' }, '')
+    setSchermata('setup')
+  }
+  const apriModo = (id) => {
+    const extra = id === 'audio' ? { suono: 'voce', direzioni: ['sx', 'dx', 'su', 'giu'] } : {}
+    if (id === 'gonogo') extra.azioni = { verde: 'VAI', rosso: 'FERMA' }
+    if (id === 'memoria') extra.zone = [1, 2, 3, 4, 5, 6]
+    setImp({ ...DEFAULT, modo: id, ...extra })
+    setVoce({ nome: MOD[id].nome })
+    window.history.pushState({ s: 'setup' }, '')
+    setSchermata('setup')
+  }
+  const via = (p) => {
+    const i = daVoce(p)
+    setImp(i)
+    setVoce(p)
+    avvia(i)
   }
 
   async function bloccaSchermo() {
@@ -125,19 +188,23 @@ export default function App() {
     return () => document.removeEventListener('visibilitychange', vis)
   }, [schermata])
 
-  async function avvia() {
-    impostaVolume(1)
+  async function avvia(daUsare) {
+    const finale = pulisci(daUsare || imp)
+    if (problema(finale)) return
+    setImp(finale)
+    impostaVolume(finale.volume)
     sbloccaAudio()
-    if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+    if (finale.schermoIntero && document.documentElement.requestFullscreen && !document.fullscreenElement) {
       try { await document.documentElement.requestFullscreen({ navigationUI: 'hide' }) } catch (e) { /* non supportato */ }
     }
     bloccaSchermo()
-    if (schermata !== 'run') { window.history.pushState({ s: 'run' }, ''); setSchermata('run') }
+    window.history.pushState({ s: 'run' }, '')
+    setSchermata('run')
     let r
     do {
       riavvio.current = false
-      setStato({ fase: 'pronto', serie: 1 })
-      const m = creaMotore(imp, setStato)
+      setStato({ fase: 'pronto', serie: 1, indice: 0 })
+      const m = creaMotore(finale, setStato)
       motore.current = m
       r = await m.avvia()
     } while (riavvio.current)
@@ -154,23 +221,26 @@ export default function App() {
 
   return (
     <>
-      {schermata === 'home' && <Home apri={apri} />}
-      {schermata === 'scheda' && (
-        <Scheda voce={voce} imp={imp} set={set} personalizza={personalizza}
-          onIndietro={() => window.history.back()} onAvvia={avvia} />
+      {schermata === 'home' && <Home onVia={via} onApri={apri} onModo={apriModo} />}
+      {schermata === 'setup' && (
+        <Impostazioni imp={imp} set={set} voce={voce} onIndietro={() => window.history.back()} onAvvia={() => avvia()} />
       )}
       {schermata === 'run' && (
         <Esecuzione stato={stato} imp={imp}
+          onTocco={() => motore.current?.tocca()}
           onPausa={() => motore.current?.pausa()}
           onRiprendi={() => motore.current?.riprendi()}
           onRiavvia={ricomincia}
           onStop={() => motore.current?.ferma()} />
       )}
       {schermata === 'fine' && ris && (
-        <Fine ris={ris} voce={voce}
-          onRipeti={avvia}
-          onModifica={() => { setRis(null); setSchermata('scheda') }}
-          onHome={() => { setRis(null); setSchermata('home') }} />
+        <>
+          <Risultati ris={ris} titolo={voce.nome}
+            onRipeti={() => avvia()}
+            onModifica={() => { setRis(null); setSchermata('setup') }}
+            onHome={() => { setRis(null); setSchermata('home') }} />
+          <Firma />
+        </>
       )}
     </>
   )

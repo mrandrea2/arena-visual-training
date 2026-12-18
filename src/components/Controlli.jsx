@@ -1,11 +1,26 @@
+import { useState } from 'react'
 import { COLORI } from '../data.js'
 
-export function Sezione({ titolo, children, nota }) {
+export function Sezione({ titolo, children, nota, apribile = false, aperta = true, riassunto }) {
+  const [su, setSu] = useState(aperta)
+  if (!apribile) {
+    return (
+      <section className="sezione">
+        <h2>{titolo}</h2>
+        {nota && <p className="nota">{nota}</p>}
+        <div className="sezione-corpo">{children}</div>
+      </section>
+    )
+  }
   return (
     <section className="sezione">
-      <h2>{titolo}</h2>
-      {nota && <p className="nota">{nota}</p>}
-      <div className="sezione-corpo">{children}</div>
+      <button type="button" className={`sezione-testa ${su ? 'su' : ''}`} onClick={() => setSu(!su)} aria-expanded={su}>
+        <h2>{titolo}</h2>
+        {!su && riassunto && <span className="riassunto">{riassunto}</span>}
+        <span className="chevron">›</span>
+      </button>
+      {su && nota && <p className="nota">{nota}</p>}
+      {su && <div className="sezione-corpo">{children}</div>}
     </section>
   )
 }
