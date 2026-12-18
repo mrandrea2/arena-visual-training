@@ -16,8 +16,7 @@ export default function Esecuzione({ stato, imp, onTocco, onPausa, onRiprendi, o
       {imp.hud && fase !== 'conto' && (
         <div className="hud">
           <span>Serie {stato?.serie ?? 1}/{imp.serie}</span>
-          <span>{fase === 'recupero' ? 'Recupero' : `${Math.min(stato?.indice ?? 0, imp.stimoli)}/${imp.stimoli}`}</span>
-          {imp.ritmo === 'durata' && fase !== 'recupero' && stato?.restante != null && <span>{stato.restante}"</span>}
+          <span>{fase === 'recupero' ? 'Recupero' : `${stato?.restante ?? imp.durataSerie}"`}</span>
         </div>
       )}
       <div className="comandi" onPointerDown={ferma}>

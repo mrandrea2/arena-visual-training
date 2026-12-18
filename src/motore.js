@@ -1,4 +1,4 @@
-import { COL, DIR, FOR, LETTERE, durataEvento } from './data.js'
+import { COL, DIR, FOR, LETTERE, cicloMemoria } from './data.js'
 import * as audio from './audio.js'
 
 const caso = (a, b) => a + Math.random() * (b - a)
@@ -95,7 +95,7 @@ export function generaStimolo(imp, prec) {
           st.parlato = `contrario, ${st.parlato}`
           st.breve = `${st.breve} (contrario)`
         } else {
-          st.colore = { hex: '#FFFFFF' }
+          st.colore = COL.verde
         }
       }
       break
@@ -148,16 +148,19 @@ export function generaStimolo(imp, prec) {
   return st
 }
 
-// Durata fissa: la serie è divisa in parti uguali e ogni stimolo cade a caso dentro la sua parte
+// Istanti (ms dall'inizio della serie) in cui compare ogni stimolo.
+// Ogni "comparsa" secondi uno stimolo nuovo; con la comparsa irregolare il tempo varia del ±40%.
 function programma(imp) {
   const D = imp.durataSerie * 1000
-  const n = imp.stimoli
-  const ev = durataEvento(imp) * 1000
-  const fetta = D / n
-  return Array.from({ length: n }, (_, i) => {
-    const margine = Math.max(0, fetta - ev - 500)
-    return i * fetta + 300 + (imp.modo === 'memoria' ? 0 : caso(0, margine))
-  })
+  const tempi = []
+  if (imp.modo === 'memoria') {
+    const ciclo = cicloMemoria(imp) * 1000
+    for (let t = 300; t + ciclo <= D + 1; t += ciclo) tempi.push(t)
+    return tempi
+  }
+  const passo = imp.comparsa * 1000
+  for (let t = 300; t <= D - 200; t += imp.irregolare ? passo * caso(0.6, 1.4) : passo) tempi.push(t)
+  return tempi
 }
 
 // Motore della seduta: tempi, suoni, risposte al tocco. Restituisce i risultati solo in memoria.
@@ -171,7 +174,6 @@ export function creaMotore(imp, aggiorna) {
   let orologio = 0 // ms passati nella serie (fermo in pausa)
   let fineSerie = 0
   let ultimoSec = null
-  const aDurata = imp.ritmo === 'durata'
   const inizio = performance.now()
   const tocco = imp.risposta === 'tocco' && imp.modo !== 'memoria'
 
@@ -224,12 +226,11 @@ export function creaMotore(imp, aggiorna) {
       for (let s = 1; s <= imp.serie; s++) {
         orologio = 0
         ultimoSec = null
-        fineSerie = aDurata ? imp.durataSerie * 1000 : 0
-        mostra({ serie: s, indice: 0, fase: 'attesa', stimolo: null, feedback: null, restante: aDurata ? imp.durataSerie : null })
-        const tempi = aDurata ? programma(imp) : null
-        for (let i = 1; i <= imp.stimoli; i++) {
-          const intervallo = aDurata ? Math.max(0, tempi[i - 1] - orologio) : caso(imp.intMin, imp.intMax) * 1000
-          if (!(imp.durata === 0 && vista.fase === 'stimolo')) mostra({ fase: 'attesa', stimolo: null })
+        fineSerie = imp.durataSerie * 1000
+        mostra({ serie: s, indice: 0, fase: 'attesa', stimolo: null, feedback: null, restante: imp.durataSerie })
+        const tempi = programma(imp)
+        for (let i = 1; i <= tempi.length; i++) {
+          const intervallo = Math.max(0, tempi[i - 1] - orologio)
           if (imp.preavviso && intervallo > 600) {
             await attendi(intervallo - 400)
             if (imp.suono !== 'off') audio.tick()
@@ -270,14 +271,15 @@ export function creaMotore(imp, aggiorna) {
             requestAnimationFrame(() => { rif.t0 = performance.now() })
             audio.suonaStimolo(st, imp.suono)
             vibra()
-            if (imp.durata > 0) {
+            // resta visibile per la sua durata; se la durata arriva al prossimo stimolo, resta fino a lì
+            const prossimo = i < tempi.length ? tempi[i] : fineSerie
+            if (imp.durata > 0 && imp.durata * 1000 < prossimo - orologio - 40) {
               await attendi(imp.durata * 1000)
               mostra({ fase: 'attesa', stimolo: null })
             }
           }
         }
-        if (aDurata) await attendi(Math.max(0, fineSerie - orologio))
-        else if (tocco && corrente && !corrente.esito) await attendi(Math.max(1000, imp.intMin * 1000))
+        await attendi(Math.max(0, fineSerie - orologio))
         fineSerie = 0
         chiudiCorrente()
         mostra({ fase: 'attesa', stimolo: null, feedback: null })

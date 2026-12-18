@@ -1,4 +1,4 @@
-import { COL, DIREZIONI, FORME, SUONI, MOD, stimaDurata, problema } from '../data.js'
+import { COL, DIREZIONI, FORME, SUONI, MOD, stimaDurata, problema, numeroStimoli } from '../data.js'
 import { Sezione, Riga, Segmenti, Stepper, Interruttore, Cursore, Chips, ChipsColori, SceltaColore } from './Controlli.jsx'
 import { Freccia, Forma } from './Stimolo.jsx'
 import { elementiFonte } from '../motore.js'
@@ -78,7 +78,7 @@ function Stimoli({ imp, set }) {
             <ChipsColori scelti={imp.frecciaColori} onChange={(v) => set({ frecciaColori: v })} />
           </>)}
           <Riga etichetta="Scritta sotto la freccia"><Interruttore valore={imp.mostraTesto} onChange={(v) => set({ mostraTesto: v })} etichetta="Scritta sotto la freccia" /></Riga>
-          <Riga etichetta="Frecce al contrario" aiuto="Freccia bianca = dove indica, rossa = dalla parte opposta">
+          <Riga etichetta="Frecce al contrario" aiuto="Freccia verde = dove indica, rossa = dalla parte opposta">
             <Cursore valore={imp.inversoPerc} min={0} max={70} onChange={(v) => set({ inversoPerc: v })} formato={(v) => (v ? `${v}%` : 'no')} />
           </Riga>
           <Riga etichetta="Mescola con i colori" aiuto="A volte freccia, a volte colore a schermo pieno">
@@ -231,35 +231,30 @@ function Suono({ imp, set }) {
 }
 
 function Tempi({ imp, set }) {
+  const memoria = imp.modo === 'memoria'
+  const n = numeroStimoli(imp)
+  const errore = problema(imp)
   return (
     <Sezione titolo="Tempi">
-      <Segmenti valore={imp.ritmo} onChange={(v) => set({ ritmo: v })}
-        opzioni={[{ id: 'intervallo', nome: 'Intervallo casuale' }, { id: 'durata', nome: 'Durata fissa' }]} />
-      <p className="nota">{imp.ritmo === 'durata'
-        ? 'Gli stimoli cadono in momenti casuali dentro la durata della serie.'
-        : 'Tra uno stimolo e l\'altro passa un tempo casuale tra minimo e massimo.'}</p>
-      {imp.ritmo === 'durata' && (
-        <Riga etichetta="Durata della serie">
-          <Stepper valore={imp.durataSerie} min={5} max={300} passo={5} onChange={(v) => set({ durataSerie: v })} formato={(v) => `${v} s`} />
+      <Riga etichetta="Durata della serie">
+        <Stepper valore={imp.durataSerie} min={5} max={300} passo={5} onChange={(v) => set({ durataSerie: v })} formato={(v) => `${v} s`} />
+      </Riga>
+      {!memoria && (
+        <Riga etichetta="Comparsa stimolo" aiuto="Ogni quanto compare uno stimolo nuovo">
+          <Stepper valore={imp.comparsa} min={0.3} max={15} passo={0.1} decimali={1} formato={sec1} onChange={(v) => set({ comparsa: v })} />
         </Riga>
       )}
-      {imp.ritmo !== 'durata' && (<>
-      <Riga etichetta="Intervallo minimo" aiuto="Tempo casuale tra uno stimolo e l'altro">
-        <Stepper valore={imp.intMin} min={0.3} max={10} passo={0.1} decimali={1} formato={sec1}
-          onChange={(v) => set({ intMin: v, intMax: Math.max(v, imp.intMax) })} />
+      <Riga etichetta={memoria ? 'Durata di ogni elemento' : 'Durata stimolo'} aiuto="Quanto resta visibile">
+        <Stepper valore={imp.durata} min={memoria ? 0.2 : 0} max={5} passo={0.1} decimali={1} formato={sec} onChange={(v) => set({ durata: v })} />
       </Riga>
-      <Riga etichetta="Intervallo massimo">
-        <Stepper valore={imp.intMax} min={0.3} max={15} passo={0.1} decimali={1} formato={sec1}
-          onChange={(v) => set({ intMax: v, intMin: Math.min(v, imp.intMin) })} />
-      </Riga>
-      </>)}
-      <Riga etichetta={imp.modo === 'memoria' ? 'Durata di ogni elemento' : 'Comparsa stimolo'} aiuto={imp.modo === 'memoria' ? null : 'Quanto resta sullo schermo'}>
-        <Stepper valore={imp.durata} min={imp.modo === 'memoria' ? 0.2 : 0} max={5} passo={0.1} decimali={1} formato={sec}
-          onChange={(v) => set({ durata: v })} />
-      </Riga>
-      <Riga etichetta={imp.modo === 'memoria' ? 'Sequenze per serie' : 'Stimoli per serie'}>
-        <Stepper valore={imp.stimoli} min={1} max={60} onChange={(v) => set({ stimoli: v })} />
-      </Riga>
+      {!memoria && (
+        <Riga etichetta="Comparsa irregolare" aiuto="Il tempo tra uno stimolo e l'altro cambia un po' ogni volta">
+          <Interruttore valore={imp.irregolare} onChange={(v) => set({ irregolare: v })} etichetta="Comparsa irregolare" />
+        </Riga>
+      )}
+      {errore
+        ? <p className="errore">{errore}</p>
+        : <p className="nota">{memoria ? `${n} sequenze per serie.` : `${imp.irregolare ? 'Circa ' : ''}${n} stimoli per serie.`}{!memoria && imp.durata > 0 && imp.durata >= imp.comparsa ? ' Ogni stimolo resta fino al successivo.' : ''}</p>}
       <Riga etichetta="Serie"><Stepper valore={imp.serie} min={1} max={12} onChange={(v) => set({ serie: v })} /></Riga>
       {imp.serie > 1 && (
         <Riga etichetta="Recupero tra le serie">
@@ -267,9 +262,8 @@ function Tempi({ imp, set }) {
         </Riga>
       )}
       <Riga etichetta="Conto alla rovescia iniziale">
-        <Segmenti piccolo valore={imp.countdown} onChange={(v) => set({ countdown: v })} opzioni={[0, 3, 5, 10].map((n) => ({ id: n, nome: n ? `${n} s` : 'No' }))} />
+        <Segmenti piccolo valore={imp.countdown} onChange={(v) => set({ countdown: v })} opzioni={[0, 3, 5, 10].map((x) => ({ id: x, nome: x ? `${x} s` : 'No' }))} />
       </Riga>
-      {problema(imp) && <p className="errore">{problema(imp)}</p>}
       <Riga etichetta="Evita due stimoli uguali di fila"><Interruttore valore={imp.noRipetizioni} onChange={(v) => set({ noRipetizioni: v })} etichetta="Evita due stimoli uguali di fila" /></Riga>
     </Sezione>
   )
@@ -313,6 +307,9 @@ export default function Impostazioni({ imp, set, voce, onIndietro, onAvvia }) {
           {voce.perche && <p className="tenue">{voce.perche}</p>}
         </div>
       )}
+      {voce.proposta && (
+        <p className="proposta">Qui sotto c'è la mia proposta: puoi avviare subito oppure cambiare quello che vuoi.</p>
+      )}
       <Stimoli imp={imp} set={set} />
       <Tempi imp={imp} set={set} />
       <Suono imp={imp} set={set} />
@@ -321,7 +318,7 @@ export default function Impostazioni({ imp, set, voce, onIndietro, onAvvia }) {
       <footer className="firma">Creato da Andrea Bertelli</footer>
       <div className="spazio-avvia" />
       <div className="avvia-fisso">
-        <div className="stima">{imp.serie} × {imp.ritmo === 'durata' ? `${imp.durataSerie}"` : imp.stimoli} · circa {min > 0 ? `${min}' ` : ''}{String(s).padStart(min > 0 ? 2 : 1, '0')}"</div>
+        <div className="stima">{imp.serie} × {imp.durataSerie}" · totale {min > 0 ? `${min}' ` : ''}{String(s).padStart(min > 0 ? 2 : 1, '0')}"</div>
         <button type="button" className="btn-avvia" onClick={onAvvia} disabled={!!errore}>Avvia</button>
       </div>
     </div>

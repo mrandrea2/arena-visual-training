@@ -228,3 +228,13 @@ input { font: inherit; }
 .btn-avvia.grande { padding: 20px; font-size: 22px; }
 .spiega-lista { margin: 8px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.45; }
 .spiega-lista b { color: var(--oro); }
+
+/* ---------- Blocchi della home ---------- */
+.blocco { margin: 22px 0 10px; padding: 14px 12px 12px; border-radius: 18px; background: rgba(255,255,255,.035); border: 1px solid rgba(255,255,255,.07); }
+.blocco-testa { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+.blocco-n { flex: 0 0 34px; width: 34px; height: 34px; border-radius: 50%; background: var(--oro); color: var(--notte); font-weight: 900; font-size: 18px; display: grid; place-items: center; }
+.blocco-testa h2 { margin: 2px 0 2px; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; color: #fff; }
+.blocco-testa p { margin: 0; color: var(--tenue); font-size: 13.5px; line-height: 1.35; }
+.preset-tempi { color: var(--oro); font-size: 12.5px; font-weight: 700; margin-top: 3px; }
+.imposta { flex: 0 0 auto; color: var(--oro); font-weight: 800; font-size: 13.5px; white-space: nowrap; }
+.proposta { margin: 4px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,210,0,.12); color: #FFE680; font-size: 14px; font-weight: 600; line-height: 1.4; }

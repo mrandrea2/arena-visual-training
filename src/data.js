@@ -112,15 +112,16 @@ export const DEFAULT = {
   inversoPerc: 0,
   misti: false,
   // tempi
-  ritmo: 'intervallo', // intervallo | durata
-  durataSerie: 25,
+  durataSerie: 25, // secondi di ogni serie
+  comparsa: 0.8, // ogni quanti secondi compare un nuovo stimolo
+  irregolare: false, // comparsa variabile (±40%)
   intMin: 1.5,
   intMax: 3,
-  durata: 1,
+  durata: 0.8, // quanto resta visibile lo stimolo (0 = fino al prossimo)
   stimoli: 10,
   serie: 3,
   recupero: 30,
-  countdown: 5,
+  countdown: 3,
   noRipetizioni: true,
   // risposta e schermo
   risposta: 'nessuna',
@@ -128,23 +129,37 @@ export const DEFAULT = {
   schermoIntero: true,
 }
 
-// Modalità veloce: si tocca e parte
+const TEMPI_PRONTI = { durataSerie: 25, comparsa: 0.8, durata: 0.8, irregolare: false, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
+
+// Pronti all'uso: si tocca e parte (volendo si modificano)
 export const VELOCI = [
   {
-    id: 'quadrato',
-    nome: 'Quadrato · 6 spostamenti',
-    desc: '4 coni colorati agli angoli. Freccia = vai verso quell\u2019angolo, colore = vai al cono di quel colore.',
-    imp: {
-      modo: 'frecce', direzioni: ['su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'],
-      misti: true, colori: ['rosso', 'blu', 'giallo', 'verde'], visual: 'pieno', mostraAzione: false,
-      suono: 'off', ritmo: 'durata', durataSerie: 25, stimoli: 6, durata: 0.8, serie: 3, recupero: 30, countdown: 3,
-    },
+    id: 'frecce',
+    nome: 'Frecce · tutte le direzioni',
+    desc: '8 direzioni. Ogni freccia indica dove spostarsi.',
+    imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'] },
   },
+  {
+    id: 'frecce-colori',
+    nome: 'Frecce e colori',
+    desc: 'Frecce in 8 direzioni mescolate a colori a schermo pieno: il colore indica il cono a cui andare.',
+    imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'], misti: true, colori: ['rosso', 'blu', 'giallo', 'verde'], visual: 'pieno', mostraAzione: false },
+  },
+  {
+    id: 'verde-rossa',
+    nome: 'Freccia verde / rossa',
+    desc: 'Freccia VERDE = vai dove indica. Freccia ROSSA = vai dalla parte opposta.',
+    imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], inversoPerc: 50 },
+  },
+]
+
+// Esercizi per la pallavolo: si aprono con una proposta di impostazioni
+export const PALLAVOLO = [
   {
     id: 'ricezione',
     nome: 'Ricezione · direzione',
     desc: 'Frecce laterali e in avanti: spostamento e piano di rimbalzo.',
-    imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'beep', intMin: 1.8, intMax: 3.2, durata: 0.8, stimoli: 10, serie: 4, recupero: 40 },
+    imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'beep', durataSerie: 30, comparsa: 2.5, irregolare: true, durata: 0.8, serie: 4, recupero: 40 },
   },
   {
     id: 'muro',
@@ -152,30 +167,30 @@ export const VELOCI = [
     desc: 'Tre colori = tre zone di muro (4, 3, 2).',
     imp: {
       modo: 'colori', colori: ['blu', 'giallo', 'rosso'], azioni: { blu: 'Muro in 4', giallo: 'Muro in 3', rosso: 'Muro in 2' },
-      visual: 'pieno', mostraAzione: true, suono: 'off', intMin: 2, intMax: 3.5, durata: 0.6, stimoli: 8, serie: 4, recupero: 45,
+      visual: 'pieno', mostraAzione: true, suono: 'off', durataSerie: 25, comparsa: 3, irregolare: true, durata: 0.6, serie: 4, recupero: 45,
     },
   },
   {
     id: 'difesa',
     nome: 'Difesa · zone 1, 5, 6',
     desc: 'Zona accesa sul campo e comando a voce.',
-    imp: { modo: 'zone', zone: [1, 5, 6], zonaColore: 'giallo', suono: 'voce', intMin: 2, intMax: 3.5, durata: 1, stimoli: 10, serie: 3, recupero: 40 },
+    imp: { modo: 'zone', zone: [1, 5, 6], zonaColore: 'giallo', suono: 'voce', durataSerie: 30, comparsa: 3, irregolare: true, durata: 1, serie: 3, recupero: 40 },
   },
   {
     id: 'audio',
     nome: 'Spalle alla rete · solo voce',
     desc: 'Comandi di direzione a voce, telefono alle spalle.',
-    imp: { modo: 'audio', audioFonte: 'frecce', direzioni: ['sx', 'dx', 'su', 'giu'], suono: 'voce', intMin: 2, intMax: 3.5, stimoli: 10, serie: 3, recupero: 30 },
+    imp: { modo: 'audio', audioFonte: 'frecce', direzioni: ['sx', 'dx', 'su', 'giu'], suono: 'voce', durataSerie: 30, comparsa: 3, irregolare: true, durata: 1, serie: 3, recupero: 30 },
   },
   {
     id: 'reazione',
     nome: 'Tempo di reazione · test',
     desc: 'Tocca lo schermo appena diventa giallo: misura i millisecondi.',
-    imp: { modo: 'colori', colori: ['giallo'], azioni: {}, visual: 'pieno', suono: 'off', intMin: 1.5, intMax: 4, durata: 0, stimoli: 10, serie: 2, recupero: 20, risposta: 'tocco', noRipetizioni: false },
+    imp: { modo: 'colori', colori: ['giallo'], azioni: {}, visual: 'pieno', suono: 'off', durataSerie: 30, comparsa: 3, irregolare: true, durata: 0, serie: 2, recupero: 20, risposta: 'tocco', noRipetizioni: false },
   },
 ]
 
-// Funzioni frontali: esercizi pronti con spiegazione
+// Funzioni frontali: esercizi con spiegazione, si aprono con una proposta di impostazioni
 export const FRONTALI = [
   {
     id: 'gonogo',
@@ -183,56 +198,52 @@ export const FRONTALI = [
     nome: 'Vai o fermati',
     desc: 'Coni colorati: ogni colore = vai a quel cono. ROSSO = resta ferma.',
     perche: 'In campo: il centrale che non salta sulla finta di primo tempo, la difesa che non si butta sulla palla che va fuori.',
-    imp: { modo: 'gonogo', goColori: ['blu', 'giallo', 'verde'], nogoColori: ['rosso'], nogoPerc: 25, azioni: {}, mostraAzione: false, suono: 'off', ritmo: 'durata', durataSerie: 30, stimoli: 8, durata: 0.8, serie: 3, recupero: 30, countdown: 3 },
+    imp: { modo: 'gonogo', goColori: ['blu', 'giallo', 'verde'], nogoColori: ['rosso'], nogoPerc: 25, azioni: {}, mostraAzione: false, suono: 'off', durataSerie: 30, comparsa: 3, irregolare: true, durata: 0.8, serie: 3, recupero: 30 },
   },
   {
     id: 'inverso',
     funzione: 'Flessibilità',
-    nome: 'Freccia al contrario',
-    desc: 'Freccia BIANCA = vai dove indica. Freccia ROSSA = vai dalla parte opposta.',
-    perche: 'In campo: la palla deviata dal muro o dal nastro che cambia direzione e va inseguita subito dall’altra parte.',
-    imp: { modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], inversoPerc: 50, suono: 'off', ritmo: 'durata', durataSerie: 25, stimoli: 6, durata: 0.8, serie: 3, recupero: 30, countdown: 3 },
+    nome: 'Cambio di regola',
+    desc: 'Freccia VERDE = vai dove indica. Freccia ROSSA = vai dalla parte opposta. Con il tempo per spostarsi davvero.',
+    perche: 'In campo: la palla deviata dal muro o dal nastro che cambia direzione e va inseguita subito dall\u2019altra parte.',
+    imp: { modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], inversoPerc: 50, suono: 'off', durataSerie: 30, comparsa: 3, irregolare: true, durata: 0.8, serie: 3, recupero: 30 },
   },
   {
     id: 'stroop',
     funzione: 'Attenzione',
     nome: 'Leggi il colore',
     desc: 'Compare il nome di un colore scritto con un altro colore: conta il colore della scritta.',
-    perche: 'In campo: leggere la spalla e la rincorsa dell’attaccante senza farsi ingannare dal braccio o dalla finta.',
-    imp: { modo: 'stroop', stroopColori: ['rosso', 'blu', 'giallo', 'verde'], stroopCongruenti: 25, suono: 'off', intMin: 1.8, intMax: 3, durata: 1.2, stimoli: 10, serie: 3, recupero: 30, countdown: 3 },
+    perche: 'In campo: leggere la spalla e la rincorsa dell\u2019attaccante senza farsi ingannare dal braccio o dalla finta.',
+    imp: { modo: 'stroop', stroopColori: ['rosso', 'blu', 'giallo', 'verde'], stroopCongruenti: 25, suono: 'off', durataSerie: 30, comparsa: 2.5, irregolare: true, durata: 1.2, serie: 3, recupero: 30 },
   },
   {
     id: 'memoria',
     funzione: 'Memoria di lavoro',
     nome: 'Ricorda la sequenza',
     desc: 'Compaiono 3 frecce una dopo l\u2019altra, poi «VAI»: si eseguono nello stesso ordine.',
-    perche: 'In campo: ricordare la chiamata dell’alzatrice e la rotazione avversaria mentre ci si sposta per il muro.',
-    imp: { modo: 'memoria', memoriaFonte: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], memoriaLung: 3, esecuzione: 6, durata: 0.8, suono: 'beep', intMin: 1.5, intMax: 2, stimoli: 4, serie: 3, recupero: 30, countdown: 3 },
+    perche: 'In campo: ricordare la chiamata dell\u2019alzatrice e la rotazione avversaria mentre ci si sposta per il muro.',
+    imp: { modo: 'memoria', memoriaFonte: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], memoriaLung: 3, esecuzione: 6, durata: 0.8, suono: 'beep', durataSerie: 30, serie: 3, recupero: 30 },
   },
 ]
 
-// Quanto dura un evento (stimolo o sequenza da ricordare con il tempo per eseguirla)
-export function durataEvento(imp) {
-  if (imp.modo === 'memoria') return imp.memoriaLung * ((imp.durata || 1) + 0.3) + imp.esecuzione
-  return Math.max(imp.durata, 0.3)
+// Secondi di una sequenza da ricordare (comparsa degli elementi + tempo per eseguire)
+export function cicloMemoria(imp) {
+  return imp.memoriaLung * ((imp.durata || 0.8) + 0.3) + imp.esecuzione + 0.5
 }
 
-// Con la durata fissa: gli stimoli devono starci
+// Quanti stimoli in una serie (circa, se la comparsa è irregolare)
+export function numeroStimoli(imp) {
+  if (imp.modo === 'memoria') return Math.floor((imp.durataSerie - 0.3) / cicloMemoria(imp))
+  return Math.max(1, Math.floor((imp.durataSerie - 0.3) / imp.comparsa) + 1)
+}
+
 export function problema(imp) {
-  if (imp.ritmo !== 'durata') return null
-  const minimo = durataEvento(imp) + 0.6
-  if (imp.durataSerie / imp.stimoli < minimo) {
-    const max = Math.max(1, Math.floor(imp.durataSerie / minimo))
-    return `Troppi stimoli per ${imp.durataSerie} secondi: al massimo ${max}.`
+  if (imp.modo === 'memoria' && numeroStimoli(imp) < 1) {
+    return `Una sequenza dura circa ${Math.ceil(cicloMemoria(imp))} s: allunga la serie o accorcia la sequenza.`
   }
   return null
 }
 
 export function stimaDurata(imp) {
-  if (imp.ritmo === 'durata') return Math.round(imp.countdown + imp.serie * imp.durataSerie + (imp.serie - 1) * imp.recupero)
-  const media = (imp.intMin + imp.intMax) / 2
-  let perStimolo = media + Math.max(0, imp.durata)
-  if (imp.modo === 'memoria') perStimolo = media + imp.memoriaLung * ((imp.durata || 1) + 0.3) + imp.esecuzione
-  const tot = imp.countdown + imp.serie * imp.stimoli * perStimolo + (imp.serie - 1) * imp.recupero
-  return Math.round(tot)
+  return Math.round(imp.countdown + imp.serie * imp.durataSerie + (imp.serie - 1) * imp.recupero)
 }

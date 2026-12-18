@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DEFAULT, MODI, GRUPPI, VELOCI, FRONTALI, MOD, problema } from './data.js'
+import { DEFAULT, MODI, GRUPPI, VELOCI, PALLAVOLO, FRONTALI, MOD, problema } from './data.js'
 import { creaMotore } from './motore.js'
 import { sbloccaAudio, impostaVolume, zittisci } from './audio.js'
 import Impostazioni from './components/Impostazioni.jsx'
@@ -45,16 +45,18 @@ function Firma() {
   return <footer className="firma">Creato da Andrea Bertelli</footer>
 }
 
+const virgola = (v) => String(v).replace('.', ',')
+const tempiPronti = (i) => `Serie ${i.durataSerie}" · stimolo ogni ${virgola(i.comparsa)}" per ${virgola(i.durata)}" · ${i.serie} serie · pausa ${i.recupero}"`
+
 function CardPronta({ voce, onVia, onModifica }) {
   return (
     <div className="pronta">
       <button type="button" className="pronta-via" onClick={onVia}>
         <span className="preset-icona"><IconaModo id={voce.imp.modo} /></span>
         <span className="preset-testo">
-          {voce.funzione && <span className="card-tag">{voce.funzione}</span>}
           <span className="preset-nome">{voce.nome}</span>
           <span className="preset-desc">{voce.desc}</span>
-          {voce.perche && <span className="preset-perche">{voce.perche}</span>}
+          <span className="preset-tempi">{tempiPronti(voce.imp)}</span>
         </span>
         <span className="play" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M7 5v14l12-7z" /></svg>
@@ -62,6 +64,36 @@ function CardPronta({ voce, onVia, onModifica }) {
       </button>
       <button type="button" className="pronta-modifica" onClick={onModifica}>Modifica tempi e opzioni</button>
     </div>
+  )
+}
+
+function CardImposta({ voce, onClick }) {
+  return (
+    <button type="button" className="preset-card" onClick={onClick}>
+      <span className="preset-icona"><IconaModo id={voce.imp.modo} /></span>
+      <span className="preset-testo">
+        {voce.funzione && <span className="card-tag">{voce.funzione}</span>}
+        <span className="preset-nome">{voce.nome}</span>
+        <span className="preset-desc">{voce.desc}</span>
+        {voce.perche && <span className="preset-perche">{voce.perche}</span>}
+      </span>
+      <span className="imposta">Imposta ›</span>
+    </button>
+  )
+}
+
+function Blocco({ n, titolo, sotto, children }) {
+  return (
+    <section className="blocco">
+      <div className="blocco-testa">
+        <span className="blocco-n">{n}</span>
+        <div>
+          <h2>{titolo}</h2>
+          {sotto && <p>{sotto}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
   )
 }
 
@@ -77,16 +109,19 @@ function Home({ onVia, onApri, onModo }) {
         </div>
       </header>
 
-      <section className="sezione">
-        <h2>Modalità veloce</h2>
-        <p className="nota spazio">Tocca e parte: 3 secondi per prepararsi.</p>
+      <Blocco n="1" titolo="Pronti all'uso" sotto="Tocca il tasto giallo e parte: 3 secondi per prepararsi.">
         <div className="preset">
           {VELOCI.map((p) => <CardPronta key={p.id} voce={p} onVia={() => onVia(p)} onModifica={() => onApri(p)} />)}
         </div>
-      </section>
+      </Blocco>
 
-      <section className="sezione">
-        <h2>Funzioni frontali</h2>
+      <Blocco n="2" titolo="Esercizi di pallavolo" sotto="Apri, controlla la proposta di impostazioni e avvia.">
+        <div className="preset">
+          {PALLAVOLO.map((p) => <CardImposta key={p.id} voce={p} onClick={() => onApri(p)} />)}
+        </div>
+      </Blocco>
+
+      <Blocco n="3" titolo="Funzioni frontali" sotto="Allenare la testa: attenzione, decisione, memoria.">
         <div className="spiega">
           <p>Non allenano le gambe ma la testa: quello che fa decidere bene e in fretta in partita.</p>
           <ul className="spiega-lista">
@@ -98,12 +133,11 @@ function Home({ onVia, onApri, onModo }) {
           <p className="tenue">Rendono di più a testa fresca: nel riscaldamento o tra due esercizi tecnici.</p>
         </div>
         <div className="preset">
-          {FRONTALI.map((p) => <CardPronta key={p.id} voce={p} onVia={() => onVia(p)} onModifica={() => onApri(p)} />)}
+          {FRONTALI.map((p) => <CardImposta key={p.id} voce={p} onClick={() => onApri(p)} />)}
         </div>
-      </section>
+      </Blocco>
 
-      <section className="sezione">
-        <h2>Crea il tuo esercizio</h2>
+      <Blocco n="4" titolo="Crea il tuo esercizio" sotto="Scegli il tipo di stimolo: parti da una proposta e la cambi come vuoi.">
         {GRUPPI.map((g) => (
           <div key={g.id} className="gruppo">
             <h3>{g.nome}</h3>
@@ -118,7 +152,7 @@ function Home({ onVia, onApri, onModo }) {
             </div>
           </div>
         ))}
-      </section>
+      </Blocco>
 
       <p className="nota centro">Non viene salvato nulla: impostazioni e risultati si cancellano chiudendo l'app.</p>
       <Firma />
@@ -134,7 +168,6 @@ function pulisci(imp) {
   }
   if (p.modo === 'audio' && !['toni', 'voce', 'voce_beep'].includes(p.suono)) p.suono = 'voce'
   if (p.modo === 'memoria') p.risposta = 'nessuna'
-  if (p.intMin > p.intMax) p.intMin = p.intMax
   return p
 }
 
@@ -166,7 +199,7 @@ export default function App() {
 
   const apri = (p) => {
     setImp(daVoce(p))
-    setVoce(p)
+    setVoce({ ...p, proposta: true })
     window.history.pushState({ s: 'setup' }, '')
     setSchermata('setup')
   }
@@ -174,8 +207,14 @@ export default function App() {
     const extra = id === 'audio' ? { suono: 'voce', direzioni: ['sx', 'dx', 'su', 'giu'] } : {}
     if (id === 'gonogo') extra.azioni = { verde: 'VAI', rosso: 'FERMA' }
     if (id === 'memoria') extra.zone = [1, 2, 3, 4, 5, 6]
-    setImp({ ...DEFAULT, modo: id, ...extra })
-    setVoce({ nome: MOD[id].nome })
+    // proposta di partenza per ogni modalità
+    const tempi = { durataSerie: 30, comparsa: 2.5, irregolare: true, durata: 0.8, serie: 3, recupero: 30 }
+    if (id === 'stroop') tempi.durata = 1.2
+    if (id === 'periferica') Object.assign(tempi, { comparsa: 2, durata: 0.5 })
+    if (id === 'audio') tempi.comparsa = 3
+    if (id === 'memoria') Object.assign(tempi, { esecuzione: 6, memoriaLung: 3 })
+    setImp({ ...DEFAULT, modo: id, ...tempi, ...extra })
+    setVoce({ nome: MOD[id].nome, proposta: true })
     window.history.pushState({ s: 'setup' }, '')
     setSchermata('setup')
   }
