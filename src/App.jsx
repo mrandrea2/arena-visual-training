@@ -88,7 +88,14 @@ function Home({ onVia, onApri, onModo }) {
       <section className="sezione">
         <h2>Funzioni frontali</h2>
         <div className="spiega">
-          <p>La parte frontale del cervello decide in fretta cosa fare: <b>ferma</b> un movimento sbagliato, <b>cambia regola</b> al volo, <b>sceglie</b> l'informazione giusta e <b>tiene a mente</b> ciò che serve mentre ci si muove. Ogni esercizio allena una di queste capacità.</p>
+          <p>Non allenano le gambe ma la testa: quello che fa decidere bene e in fretta in partita.</p>
+          <ul className="spiega-lista">
+            <li><b>Attenzione</b>: guardare la cosa giusta al momento giusto. La rincorsa dell'attaccante, non la palla; l'alzatrice, non il pubblico.</li>
+            <li><b>Inibizione</b>: fermare un movimento già partito. Il centrale che non salta sulla finta di primo tempo.</li>
+            <li><b>Flessibilità</b>: cambiare piano in un attimo. La palla che tocca il muro o il nastro e cambia traiettoria.</li>
+            <li><b>Memoria di lavoro</b>: tenere in testa le informazioni mentre giochi. La chiamata dell'alzatrice, la rotazione, dove attacca la loro opposta.</li>
+          </ul>
+          <p className="tenue">Rendono di più a testa fresca: nel riscaldamento o tra due esercizi tecnici.</p>
         </div>
         <div className="preset">
           {FRONTALI.map((p) => <CardPronta key={p.id} voce={p} onVia={() => onVia(p)} onModifica={() => onApri(p)} />)}

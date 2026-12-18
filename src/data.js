@@ -182,7 +182,7 @@ export const FRONTALI = [
     funzione: 'Inibizione',
     nome: 'Vai o fermati',
     desc: 'Coni colorati: ogni colore = vai a quel cono. ROSSO = resta ferma.',
-    perche: 'Allena a bloccare un movimento già pronto (es. non saltare a muro sulla finta).',
+    perche: 'In campo: il centrale che non salta sulla finta di primo tempo, la difesa che non si butta sulla palla che va fuori.',
     imp: { modo: 'gonogo', goColori: ['blu', 'giallo', 'verde'], nogoColori: ['rosso'], nogoPerc: 25, azioni: {}, mostraAzione: false, suono: 'off', ritmo: 'durata', durataSerie: 30, stimoli: 8, durata: 0.8, serie: 3, recupero: 30, countdown: 3 },
   },
   {
@@ -190,15 +190,15 @@ export const FRONTALI = [
     funzione: 'Flessibilità',
     nome: 'Freccia al contrario',
     desc: 'Freccia BIANCA = vai dove indica. Freccia ROSSA = vai dalla parte opposta.',
-    perche: 'Allena a cambiare regola al volo senza perdere velocità.',
+    perche: 'In campo: la palla deviata dal muro o dal nastro che cambia direzione e va inseguita subito dall’altra parte.',
     imp: { modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], inversoPerc: 50, suono: 'off', ritmo: 'durata', durataSerie: 25, stimoli: 6, durata: 0.8, serie: 3, recupero: 30, countdown: 3 },
   },
   {
     id: 'stroop',
-    funzione: 'Attenzione selettiva',
+    funzione: 'Attenzione',
     nome: 'Leggi il colore',
     desc: 'Compare il nome di un colore scritto con un altro colore: conta il colore della scritta.',
-    perche: 'Allena a ignorare l\u2019informazione che inganna e scegliere quella giusta.',
+    perche: 'In campo: leggere la spalla e la rincorsa dell’attaccante senza farsi ingannare dal braccio o dalla finta.',
     imp: { modo: 'stroop', stroopColori: ['rosso', 'blu', 'giallo', 'verde'], stroopCongruenti: 25, suono: 'off', intMin: 1.8, intMax: 3, durata: 1.2, stimoli: 10, serie: 3, recupero: 30, countdown: 3 },
   },
   {
@@ -206,7 +206,7 @@ export const FRONTALI = [
     funzione: 'Memoria di lavoro',
     nome: 'Ricorda la sequenza',
     desc: 'Compaiono 3 frecce una dopo l\u2019altra, poi «VAI»: si eseguono nello stesso ordine.',
-    perche: 'Allena a tenere a mente più informazioni mentre ci si muove.',
+    perche: 'In campo: ricordare la chiamata dell’alzatrice e la rotazione avversaria mentre ci si sposta per il muro.',
     imp: { modo: 'memoria', memoriaFonte: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx'], memoriaLung: 3, esecuzione: 6, durata: 0.8, suono: 'beep', intMin: 1.5, intMax: 2, stimoli: 4, serie: 3, recupero: 30, countdown: 3 },
   },
 ]

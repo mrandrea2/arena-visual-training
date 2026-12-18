@@ -226,3 +226,5 @@ input { font: inherit; }
 .sezione-testa.su .chevron { transform: rotate(-90deg); }
 .btn-avvia:disabled { opacity: .35; box-shadow: none; }
 .btn-avvia.grande { padding: 20px; font-size: 22px; }
+.spiega-lista { margin: 8px 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14.5px; line-height: 1.45; }
+.spiega-lista b { color: var(--oro); }
