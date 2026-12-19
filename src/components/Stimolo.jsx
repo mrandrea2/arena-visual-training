@@ -58,7 +58,7 @@ export function Campo({ accesa, colore, mini = false }) {
 // Disegna lo stimolo corrente. Restituisce anche lo sfondo (per il colore pieno).
 export function sfondoStimolo(st, imp) {
   if (!st) return null
-  if (st.tipo === 'colore' && imp.visual === 'pieno' && !st.soloAudio) return st.colore.hex
+  if (st.tipo === 'colore' && (imp.visual === 'pieno' || st.key === 'finta') && !st.soloAudio) return st.colore.hex
   return null
 }
 
@@ -78,7 +78,7 @@ export default function Stimolo({ st, imp }) {
 
   switch (st.tipo) {
     case 'colore':
-      if (imp.visual === 'pieno') {
+      if (imp.visual === 'pieno' || st.key === 'finta') {
         return (imp.mostraAzione && st.azione)
           ? <div className="stim-azione" style={{ color: st.colore.testo }}>{st.azione}</div>
           : null

@@ -68,7 +68,7 @@ function Intro({ gioco, durata, setDurata, livello, setLivello, record, onInizia
               </div>
             ))}
           </div>
-          <p className="nota">Punti per ogni risposta giusta, bonus se sei veloce e se fai una serie di giuste di fila (combo). Gli errori tolgono punti.</p>
+          <p className="nota"><b>Conta la velocità:</b> ogni risposta giusta vale fino a +25 punti, e più rispondi in fretta più punti prendi (⚡ = risposta velocissima). Bonus se fai tante giuste di fila (combo). Gli errori tolgono punti.</p>
         </div>
       </section>
 
@@ -272,9 +272,9 @@ export default function Gioco({ gioco, record, onRecord, onEsci }) {
       const v = valuta(gioco, prova, risposta, combo)
       combo = v.esito === 'ok' || v.esito === 'inibito' ? combo + 1 : 0
       punti += v.punti
-      prove.push({ indice: prove.length + 1, t: Math.round(performance.now() - t0), tipo: prova.tipo, esito: v.esito, rt: risposta?.rt })
+      prove.push({ indice: prove.length + 1, t: Math.round(performance.now() - t0), tipo: prova.tipo, esito: v.esito, rt: risposta?.rt, bonus: v.bonus })
       setHud({ punti, combo, frazione: Math.min(1, (performance.now() - t0) / totale) })
-      if (v.esito !== 'inibito' || gioco.id === 'sart') setFlash({ n: ++nFlash, punti: v.punti, buono: v.punti > 0 })
+      if (v.esito !== 'inibito' || gioco.id === 'sart') setFlash({ n: ++nFlash, punti: v.punti, buono: v.punti > 0, lampo: v.bonus >= 15 })
       if (v.punti < 0) tono(170, 0.16, 'square', 0.35)
     }
 
@@ -329,7 +329,7 @@ export default function Gioco({ gioco, record, onRecord, onEsci }) {
         <div className="g-punti"><span>{hud.punti}</span><small>punti</small></div>
         {hud.combo >= 3 && <div className="g-combo" key={hud.combo}>combo ×{hud.combo}</div>}
         <button type="button" className="g-esci" onClick={esciDalGioco}>Esci</button>
-        {flash && <div key={flash.n} className={`g-flash ${flash.buono ? 'buono' : 'male'}`}>{flash.punti > 0 ? `+${flash.punti}` : flash.punti}</div>}
+        {flash && <div key={flash.n} className={`g-flash ${flash.buono ? 'buono' : 'male'}`}>{flash.punti > 0 ? `+${flash.punti}` : flash.punti}{flash.lampo ? ' ⚡' : ''}</div>}
       </div>
       <div className="g-tempo"><span style={{ width: `${hud.frazione * 100}%` }} /></div>
 

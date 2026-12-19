@@ -90,6 +90,7 @@ export const DEFAULT = {
   nogoColori: ['rosso'],
   nogoPerc: 30,
   durataNogo: 0, // 0 = come gli altri stimoli
+  fintaPerc: 0, // frecce, zone, numeri: % di finte (schermo rosso = resta ferma)
   stroopColori: ['rosso', 'blu', 'giallo', 'verde'],
   stroopCongruenti: 25,
   perifColori: ['giallo', 'rosso'],
@@ -133,7 +134,7 @@ export const DEFAULT = {
   schermoIntero: true,
 }
 
-const TEMPI_PRONTI = { durataSerie: 25, durata: 1, intMin: 0, intMax: 0, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
+const TEMPI_PRONTI = { durataSerie: 25, durata: 0.7, intMin: 0.8, intMax: 1, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
 
 // Pronti all'uso: si tocca e parte (volendo si modificano)
 export const VELOCI = [
@@ -157,34 +158,59 @@ export const VELOCI = [
   },
 ]
 
-// Esercizi per la pallavolo: si aprono con una proposta di impostazioni
+// Esercizi per la pallavolo: si aprono con una proposta di impostazioni.
+// desc = come si fa (disposizione e regola), perche = cosa allena in partita.
 export const PALLAVOLO = [
   {
-    id: 'ricezione',
-    nome: 'Ricezione · direzione',
-    desc: 'Frecce laterali e in avanti: spostamento e piano di rimbalzo.',
-    imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'beep', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2, serie: 4, recupero: 40 },
-  },
-  {
     id: 'muro',
-    nome: 'Muro · lettura dell\u2019alzata',
-    desc: 'Tre colori = tre zone di muro (4, 3, 2).',
+    nome: 'Muro · posto e finta',
+    desc: 'Centrale a rete, telefono dall\u2019altra parte della rete o su un appoggio davanti. Si accende la zona 4, 3 o 2: spostamento e muro in quel posto. Schermo ROSSO = finta: resta a terra.',
+    perche: 'In campo: partire solo sull\u2019alzata vera, non sulla finta di primo tempo o sul secondo tocco.',
     imp: {
-      modo: 'colori', colori: ['blu', 'giallo', 'rosso'], azioni: { blu: 'Muro in 4', giallo: 'Muro in 3', rosso: 'Muro in 2' },
-      visual: 'pieno', mostraAzione: true, suono: 'off', durataSerie: 25, durata: 0.8, intMin: 1, intMax: 2.5, serie: 4, recupero: 45,
+      modo: 'zone', zone: [2, 3, 4], zonaColore: 'giallo', fintaPerc: 25, durataNogo: 0.5,
+      suono: 'off', durataSerie: 30, durata: 0.6, intMin: 2, intMax: 3, serie: 4, recupero: 45,
     },
   },
   {
-    id: 'difesa',
-    nome: 'Difesa · zone 1, 5, 6',
-    desc: 'Zona accesa sul campo e comando a voce.',
-    imp: { modo: 'zone', zone: [1, 5, 6], zonaColore: 'giallo', suono: 'voce', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5, serie: 3, recupero: 40 },
+    id: 'ricezione',
+    nome: 'Ricezione · lettura veloce',
+    desc: 'Atleta in posizione di ricezione, telefono 3-4 m davanti a terra o su un treppiede. La freccia compare per mezzo secondo: passo e piattaforma verso quella parte, poi rientro.',
+    perche: 'In campo: leggere presto la traiettoria della float e arrivare ferma sotto la palla.',
+    imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'off', durataSerie: 30, durata: 0.5, intMin: 2, intMax: 3, serie: 4, recupero: 40 },
   },
   {
-    id: 'audio',
-    nome: 'Spalle alla rete · solo voce',
-    desc: 'Comandi di direzione a voce, telefono alle spalle.',
-    imp: { modo: 'audio', audioFonte: 'frecce', direzioni: ['sx', 'dx', 'su', 'giu'], suono: 'voce', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5, serie: 3, recupero: 30 },
+    id: 'difesa',
+    nome: 'Difesa · dove arriva l\u2019attacco',
+    desc: 'Difensore in zona 6 o 5. La zona accesa è il punto dove arriva la palla: zone 1, 5, 6 = difesa bassa con spostamento, zone 2, 3, 4 = pallonetto, scatto avanti. Schermo ROSSO = palla fuori: non toccare.',
+    perche: 'In campo: reagire alla direzione dell\u2019attacco e decidere in un attimo se è da prendere o da lasciare.',
+    imp: {
+      modo: 'zone', zone: [1, 2, 3, 4, 5, 6], zonaColore: 'giallo', fintaPerc: 15, durataNogo: 0.5,
+      suono: 'off', durataSerie: 30, durata: 0.6, intMin: 2, intMax: 3, serie: 4, recupero: 40,
+    },
+  },
+  {
+    id: 'alzatrice',
+    nome: 'Alzatrice · chiamata con la coda dell\u2019occhio',
+    desc: 'Palleggio contro il muro o con un compagno, telefono di lato. Mentre guarda la palla compare un numero in un punto a caso: 4 = palla in 4, 3 = primo tempo, 2 = posto 2, 1 = pipe. Alza (o chiama ad alta voce) quel posto.',
+    perche: 'In campo: tenere gli occhi sulla palla e vedere lo stesso il muro e gli attaccanti.',
+    imp: {
+      modo: 'simboli', simboliTipo: 'numeri', numMax: 4, simboloColori: ['giallo'], posizione: 'casuale', dimensione: 'S',
+      suono: 'off', durataSerie: 40, durata: 0.6, intMin: 2.5, intMax: 4, serie: 3, recupero: 40,
+    },
+  },
+  {
+    id: 'copertura',
+    nome: 'Difesa e copertura · due tempi',
+    desc: 'Compaiono 2 zone una dopo l\u2019altra, poi «VAI»: prima la difesa nella prima zona, poi la copertura nella seconda.',
+    perche: 'In campo: tenere in testa il piano (difendo, poi copro) mentre la palla è in gioco.',
+    imp: { modo: 'memoria', memoriaFonte: 'zone', zone: [1, 2, 3, 4, 5, 6], memoriaLung: 2, esecuzione: 5, durata: 0.6, suono: 'beep', durataSerie: 30, intMin: 1, intMax: 1.5, serie: 3, recupero: 40 },
+  },
+  {
+    id: 'attacco',
+    nome: 'Attacco · dove si apre il muro',
+    desc: 'Attaccante in rincorsa, telefono dall\u2019altra parte della rete. La freccia ROSSA indica da che parte chiude il muro: si attacca dalla parte opposta (diagonale o lungolinea). Schermo ROSSO pieno = muro a uomo: pallonetto.',
+    perche: 'In campo: guardare il muro all\u2019ultimo istante e scegliere il colpo libero.',
+    imp: { modo: 'frecce', direzioni: ['sx', 'dx'], inversoPerc: 100, fintaPerc: 20, durataNogo: 0.5, suono: 'off', durataSerie: 30, durata: 0.5, intMin: 3, intMax: 4, serie: 4, recupero: 45 },
   },
   {
     id: 'reazione',

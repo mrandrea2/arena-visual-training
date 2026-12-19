@@ -142,6 +142,10 @@ export function generaStimolo(imp, prec) {
     default:
       st = null
   }
+  // Finte: ogni tanto lo schermo diventa rosso (resta ferma)
+  if (st && imp.fintaPerc > 0 && ['frecce', 'zone', 'simboli'].includes(imp.modo) && Math.random() * 100 < imp.fintaPerc) {
+    return { key: 'finta', tipo: 'colore', colore: COL.rosso, nogo: true, nome: 'Finta (rosso)', parlato: 'ferma', azione: '', tono: 0, pos: { x: 50, y: 50 }, breve: 'Finta' }
+  }
   // Voce in conflitto: dice un altro elemento dello stesso gruppo (doppio compito)
   if (st && imp.conflitto > 0 && ['colori', 'frecce', 'zone', 'simboli'].includes(imp.modo) && imp.suono.startsWith('voce')) {
     if (Math.random() * 100 < imp.conflitto) {

@@ -22,7 +22,7 @@ export const GIOCHI = [
     base: 'SART · Robertson e colleghi, 1997',
     campo: 'Restare concentrate per tutta l\u2019azione, anche quando è lunga e ripetitiva, senza andare «in automatico».',
     regole: [
-      'Compaiono numeri da 1 a 9, uno al secondo circa.',
+      'Compaiono numeri da 1 a 9, molto veloci (quasi uno al secondo).',
       'TOCCA lo schermo per ogni numero.',
       'Quando esce il 3 NON toccare.',
     ],
@@ -35,19 +35,19 @@ export const GIOCHI = [
     input: 'tocco',
     etichettaTocco: 'Tocca ovunque',
     fisso: true,
-    // 250 ms di numero + 900 ms di maschera, come nel protocollo originale
+    // versione veloce: 200 ms di numero + 700 ms di maschera (nel protocollo originale 250 + 900)
     prova: () => {
       const n = Math.random() < 1 / 9 ? 3 : pesca([1, 2, 4, 5, 6, 7, 8, 9])
       return {
         fasi: [
-          { vista: { tipo: 'cifra', testo: String(n), scala: pesca([0.7, 0.85, 1, 1.15, 1.3]) }, ms: 250 },
-          { vista: { tipo: 'maschera' }, ms: 900 },
+          { vista: { tipo: 'cifra', testo: String(n), scala: pesca([0.7, 0.85, 1, 1.15, 1.3]) }, ms: 200 },
+          { vista: { tipo: 'maschera' }, ms: 700 },
         ],
         atteso: n === 3 ? null : 'tocco',
         tipo: n === 3 ? 'nogo' : 'go',
       }
     },
-    punti: { ok: 10, inibito: 20, errore: -30, mancata: -5 },
+    punti: { ok: 5, inibito: 15, errore: -30, mancata: -5 },
   },
   {
     id: 'flanker',
@@ -73,13 +73,13 @@ export const GIOCHI = [
       const congruente = Math.random() < 0.5
       const lato = congruente ? centro : (centro === '<' ? '>' : '<')
       return {
-        fasi: [{ vista: { tipo: 'flanker', testo: lato + lato + centro + lato + lato }, ms: 1700 }],
+        fasi: [{ vista: { tipo: 'flanker', testo: lato + lato + centro + lato + lato }, ms: 1000 }],
         atteso: centro === '<' ? 'sx' : 'dx',
         tipo: congruente ? 'congruente' : 'incongruente',
-        pausa: caso(400, 800),
+        pausa: caso(250, 450),
       }
     },
-    punti: { ok: 10, sbagliato: -10, mancata: -5, veloce: 500 },
+    punti: { ok: 5, sbagliato: -10, mancata: -5 },
   },
   {
     id: 'stroop',
@@ -104,13 +104,13 @@ export const GIOCHI = [
       const congruente = Math.random() < 0.33
       const inchiostro = congruente ? parola : pesca(COLORI_STROOP.filter((c) => c.id !== parola.id))
       return {
-        fasi: [{ vista: { tipo: 'parola', testo: parola.nome, colore: inchiostro.hex }, ms: 2000 }],
+        fasi: [{ vista: { tipo: 'parola', testo: parola.nome, colore: inchiostro.hex }, ms: 1300 }],
         atteso: inchiostro.id,
         tipo: congruente ? 'congruente' : 'incongruente',
-        pausa: caso(400, 700),
+        pausa: caso(250, 450),
       }
     },
-    punti: { ok: 10, sbagliato: -10, mancata: -5, veloce: 700 },
+    punti: { ok: 5, sbagliato: -10, mancata: -5 },
   },
   {
     id: 'cambio',
@@ -137,14 +137,14 @@ export const GIOCHI = [
       const atteso = rossa ? (dir === 'sx' ? 'dx' : 'sx') : dir
       const regola = rossa ? 'rossa' : 'verde'
       return {
-        fasi: [{ vista: { tipo: 'freccia', dir, colore: rossa ? '#E53935' : '#22A447' }, ms: 1800 }],
+        fasi: [{ vista: { tipo: 'freccia', dir, colore: rossa ? '#E53935' : '#22A447' }, ms: 1100 }],
         atteso,
         regola,
         tipo: prec && prec.regola !== regola ? 'cambio' : 'ripeti',
-        pausa: caso(400, 700),
+        pausa: caso(250, 450),
       }
     },
-    punti: { ok: 10, sbagliato: -10, mancata: -5, veloce: 600 },
+    punti: { ok: 5, sbagliato: -10, mancata: -5 },
   },
   {
     id: 'nback',
@@ -153,7 +153,7 @@ export const GIOCHI = [
     base: 'N-back · Kirchner, 1958',
     campo: 'Tenere in testa le informazioni mentre si gioca: la chiamata dell\u2019alzatrice, la rotazione avversaria.',
     regole: [
-      'Compare una lettera ogni 2,5 secondi.',
+      'Compare una lettera ogni 1,8 secondi.',
       'Tocca UGUALE quando la lettera è la stessa di DUE lettere prima (livello 2) o di quella appena prima (livello 1).',
       'Se non è uguale, non toccare.',
     ],
@@ -168,39 +168,44 @@ export const GIOCHI = [
     input: 'tocco',
     etichettaTocco: 'UGUALE',
     fisso: true,
-    // 500 ms di lettera + 2000 ms di schermo vuoto, come nei protocolli classici
+    // versione veloce: 400 ms di lettera + 1400 ms di schermo vuoto (nei protocolli classici 500 + 2000)
     prova: (prec, storia, livello) => {
       const indietro = storia.length >= livello ? storia[storia.length - livello].lettera : null
       const bersaglio = indietro && Math.random() < 0.3
       const lettera = bersaglio ? indietro : pesca(LETTERE.filter((l) => l !== indietro))
       return {
         fasi: [
-          { vista: { tipo: 'lettera', testo: lettera }, ms: 500 },
-          { vista: { tipo: 'vuoto' }, ms: 2000 },
+          { vista: { tipo: 'lettera', testo: lettera }, ms: 400 },
+          { vista: { tipo: 'vuoto' }, ms: 1400 },
         ],
         lettera,
         atteso: bersaglio ? 'tocco' : null,
         tipo: bersaglio ? 'bersaglio' : 'altro',
       }
     },
-    punti: { ok: 20, inibito: 2, errore: -10, mancata: -10 },
+    punti: { ok: 10, inibito: 2, errore: -10, mancata: -10 },
   },
 ]
 
 export const GIO = Object.fromEntries(GIOCHI.map((g) => [g.id, g]))
 
 // Valuta una prova e restituisce esito e punti
+export const BONUS_MAX = 20
+
+// Valuta una prova: le risposte giuste valgono soprattutto per la velocità (fino a +20)
 export function valuta(gioco, prova, risposta, combo) {
   const p = gioco.punti
   if (prova.atteso === null) {
-    if (risposta) return { esito: 'errore', punti: p.errore }
-    return { esito: 'inibito', punti: p.inibito }
+    if (risposta) return { esito: 'errore', punti: p.errore, bonus: 0 }
+    return { esito: 'inibito', punti: p.inibito, bonus: 0 }
   }
-  if (!risposta) return { esito: 'mancata', punti: p.mancata }
-  if (risposta.val !== prova.atteso) return { esito: 'sbagliato', punti: p.sbagliato ?? p.errore }
+  if (!risposta) return { esito: 'mancata', punti: p.mancata, bonus: 0 }
+  if (risposta.val !== prova.atteso) return { esito: 'sbagliato', punti: p.sbagliato ?? p.errore, bonus: 0 }
+  const finestra = prova.fasi.reduce((a, f) => a + f.ms, 0)
+  const quota = Math.max(0, Math.min(1, (finestra - risposta.rt) / (finestra - 150)))
+  const bonus = Math.round(BONUS_MAX * quota * quota)
   const bonusCombo = Math.min(combo, 5) * 2
-  const bonusVeloce = p.veloce && risposta.rt < p.veloce ? 5 : 0
-  return { esito: 'ok', punti: p.ok + bonusCombo + bonusVeloce }
+  return { esito: 'ok', punti: p.ok + bonus + bonusCombo, bonus }
 }
 
 const media = (a) => (a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : null)
@@ -234,6 +239,11 @@ export function riepilogo(gioco, prove) {
     const b = prove.filter((x) => x.tipo === 'bersaglio')
     voci.push({ nome: 'Uguali presi', valore: `${b.filter((x) => x.esito === 'ok').length} su ${b.length}` })
     voci.push({ nome: 'Toccato per sbaglio', valore: String(prove.filter((x) => x.esito === 'errore').length) })
+  }
+  const okTutte = prove.filter((x) => x.esito === 'ok')
+  if (okTutte.length) {
+    const presi = okTutte.reduce((a, x) => a + (x.bonus || 0), 0)
+    voci.push({ nome: 'Punti dalla velocità', valore: `${presi} su ${okTutte.length * BONUS_MAX} (${Math.round((presi / (okTutte.length * BONUS_MAX)) * 100)}%)` })
   }
   const stelle = precisione >= 95 ? 3 : precisione >= 85 ? 2 : precisione >= 70 ? 1 : 0
   return { precisione, stelle, voci }

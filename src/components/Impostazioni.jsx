@@ -57,6 +57,21 @@ function Azioni({ imp, set, ids }) {
   )
 }
 
+function Finte({ imp, set }) {
+  return (
+    <>
+      <Riga etichetta="Finte" aiuto="Ogni tanto lo schermo diventa rosso: resta ferma">
+        <Cursore valore={imp.fintaPerc} min={0} max={50} onChange={(v) => set({ fintaPerc: v })} formato={(v) => (v ? `${v}%` : 'no')} />
+      </Riga>
+      {imp.fintaPerc > 0 && (
+        <Riga etichetta="Durata della finta">
+          <Stepper valore={imp.durataNogo || imp.durata} min={0.2} max={3} passo={0.05} decimali={2} formato={(v) => `${v.toFixed(2).replace('.', ',')} s`} onChange={(v) => set({ durataNogo: v })} />
+        </Riga>
+      )}
+    </>
+  )
+}
+
 function Stimoli({ imp, set, titolo }) {
   switch (imp.modo) {
     case 'colori':
@@ -80,6 +95,7 @@ function Stimoli({ imp, set, titolo }) {
           <Riga etichetta="Frecce al contrario" aiuto="Freccia verde = dove indica, rossa = dalla parte opposta">
             <Cursore valore={imp.inversoPerc} min={0} max={70} onChange={(v) => set({ inversoPerc: v })} formato={(v) => (v ? `${v}%` : 'no')} />
           </Riga>
+          <Finte imp={imp} set={set} />
           {!imp.inMix && (<>
             <Riga etichetta="Mescola con i colori" aiuto="A volte freccia, a volte colore a schermo pieno">
               <Interruttore valore={imp.misti} onChange={(v) => set({ misti: v })} etichetta="Mescola con i colori" />
@@ -95,6 +111,7 @@ function Stimoli({ imp, set, titolo }) {
           <SceltaZone imp={imp} set={set} />
           <p className="etichetta-blocco">Colore della zona</p>
           <SceltaColore valore={imp.zonaColore} onChange={(v) => set({ zonaColore: v })} />
+          <Finte imp={imp} set={set} />
         </Sezione>
       )
     case 'simboli':
@@ -103,6 +120,7 @@ function Stimoli({ imp, set, titolo }) {
           <SceltaSimboli imp={imp} set={set} />
           <p className="etichetta-blocco">Colori</p>
           <ChipsColori scelti={imp.simboloColori} onChange={(v) => set({ simboloColori: v })} />
+          <Finte imp={imp} set={set} />
         </Sezione>
       )
     case 'gonogo':
