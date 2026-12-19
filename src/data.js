@@ -174,7 +174,7 @@ export const PALLAVOLO = [
   {
     id: 'ricezione',
     nome: 'Ricezione · lettura veloce',
-    desc: 'Atleta in posizione di ricezione, telefono 3-4 m davanti a terra o su un treppiede. La freccia compare per mezzo secondo: passo e piattaforma verso quella parte, poi rientro.',
+    desc: 'Atleta in posizione di ricezione, telefono 3-4 m davanti a terra o su un treppiede. La freccia compare per mezzo secondo: passo e bagher orientato verso quella parte, poi rientro.',
     perche: 'In campo: leggere presto la traiettoria della float e arrivare ferma sotto la palla.',
     imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'off', durataSerie: 30, durata: 0.5, intMin: 2, intMax: 3, serie: 4, recupero: 40 },
   },
