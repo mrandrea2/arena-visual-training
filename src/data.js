@@ -134,7 +134,7 @@ export const DEFAULT = {
   schermoIntero: true,
 }
 
-const TEMPI_PRONTI = { durataSerie: 25, durata: 0.7, intMin: 0.8, intMax: 1, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
+const TEMPI_PRONTI = { durataSerie: 25, durata: 0.7, intMin: 0.2, intMax: 0.4, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
 
 // Pronti all'uso: si tocca e parte (volendo si modificano)
 export const VELOCI = [
@@ -147,7 +147,7 @@ export const VELOCI = [
   {
     id: 'frecce-colori',
     nome: 'Frecce e colori',
-    desc: 'Frecce in 8 direzioni mescolate a colori a schermo pieno: il colore indica il cono a cui andare.',
+    desc: '8 frecce e 4 colori mescolati. FRECCIA = tocca con le MANI il cono in quella direzione. COLORE a schermo pieno = tocca con i PIEDI il cono di quel colore.',
     imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'], misti: true, colori: ['rosso', 'blu', 'giallo', 'verde'], visual: 'pieno', mostraAzione: false },
   },
   {

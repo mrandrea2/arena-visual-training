@@ -448,3 +448,5 @@ button { user-select: none; -webkit-user-select: none; }
 .fine-gioco > .tabella { margin-top: 16px; text-align: left; }
 .sezione-corpo .tabella { background: transparent; padding: 0; }
 .mix-card { width: 100%; min-height: 0; margin-bottom: 14px; border: 1.5px solid rgba(255, 210, 0, .55); background: rgba(255, 210, 0, .07); }
+.solo-tipo { margin-top: 4px; }
+.solo-tipo summary { font-family: var(--titolo); font-weight: 700; font-size: 19px; color: var(--oro); cursor: pointer; padding: 8px 2px 12px; }

@@ -51,7 +51,7 @@ function Firma() {
 }
 
 const virgola = (v) => String(v).replace('.', ',')
-const tempiPronti = (i) => `Serie ${i.durataSerie}" · stimolo ${virgola(i.durata)}"${i.intMax > 0 ? ` + intervallo ${virgola(i.intMin)}-${virgola(i.intMax)}"` : ', uno dopo l\'altro'} · ${i.serie} serie · pausa ${i.recupero}"`
+const tempiPronti = (i) => `Serie ${i.durataSerie}" · uno stimolo ogni ${virgola(Math.round((i.durata + (i.intMin + i.intMax) / 2) * 10) / 10)}" circa (visibile ${virgola(i.durata)}") · ${i.serie} serie · pausa ${i.recupero}"`
 
 function CardPronta({ voce, onVia, onModifica }) {
   return (
@@ -120,10 +120,29 @@ function Home({ onVia, onApri, onModo, onGioco, record }) {
         </div>
       </Blocco>
 
-      <Blocco n="2" titolo="Esercizi di pallavolo" sotto="Apri, controlla la proposta di impostazioni e avvia.">
-        <div className="preset">
-          {PALLAVOLO.map((p) => <CardImposta key={p.id} voce={p} onClick={() => onApri(p)} />)}
-        </div>
+      <Blocco n="2" titolo="Il tuo mix" sotto="Scegli tu gli stimoli e i tempi: parti da una proposta e la cambi come vuoi.">
+        <button type="button" className="modo-card mix-card" onClick={() => onModo('mix')}>
+          <IconaModo id="mix" />
+          <span className="modo-nome">{MOD.mix.nome}</span>
+          <span className="modo-desc">Frecce, colori, numeri, zone, Go/No-Go, Stroop, periferica: mescola quelli che vuoi nello stesso esercizio.</span>
+        </button>
+        <details className="solo-tipo">
+          <summary>Oppure un solo tipo di stimolo</summary>
+        {GRUPPI.map((g) => (
+          <div key={g.id} className="gruppo">
+            <h3>{g.nome}</h3>
+            <div className="modi">
+              {MODI.filter((m) => m.gruppo === g.id).map((m) => (
+                <button key={m.id} type="button" className="modo-card" onClick={() => onModo(m.id)}>
+                  <IconaModo id={m.id} />
+                  <span className="modo-nome">{m.nome}</span>
+                  <span className="modo-desc">{m.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+        </details>
       </Blocco>
 
       <Blocco n="3" titolo="Funzioni cognitive" sotto="Giochi da fare da fermi, col telefono in mano: 1-2 minuti, con punteggio.">
@@ -152,27 +171,12 @@ function Home({ onVia, onApri, onModo, onGioco, record }) {
         </div>
       </Blocco>
 
-      <Blocco n="4" titolo="Crea il tuo esercizio" sotto="Scegli il tipo di stimolo: parti da una proposta e la cambi come vuoi.">
-        <button type="button" className="modo-card mix-card" onClick={() => onModo('mix')}>
-          <IconaModo id="mix" />
-          <span className="modo-nome">{MOD.mix.nome}</span>
-          <span className="modo-desc">Frecce, colori, numeri, zone, Go/No-Go, Stroop, periferica: mescola quelli che vuoi nello stesso esercizio.</span>
-        </button>
-        {GRUPPI.map((g) => (
-          <div key={g.id} className="gruppo">
-            <h3>{g.nome}</h3>
-            <div className="modi">
-              {MODI.filter((m) => m.gruppo === g.id).map((m) => (
-                <button key={m.id} type="button" className="modo-card" onClick={() => onModo(m.id)}>
-                  <IconaModo id={m.id} />
-                  <span className="modo-nome">{m.nome}</span>
-                  <span className="modo-desc">{m.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
+      <Blocco n="4" titolo="Esercizi di pallavolo" sotto="Apri, controlla la proposta di impostazioni e avvia.">
+        <div className="preset">
+          {PALLAVOLO.map((p) => <CardImposta key={p.id} voce={p} onClick={() => onApri(p)} />)}
+        </div>
       </Blocco>
+
 
       <p className="nota centro">Non viene salvato nulla: impostazioni e risultati si cancellano chiudendo l'app.</p>
       <Firma />
