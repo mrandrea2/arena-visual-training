@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { CONDIZIONI } from '../giochi.js'
 
-// Colori validati sul fondo blu notte (#0B1E3F): blu e arancio + forme diverse, errori in rosso con ✕
+// Colori validati sul fondo blu notte: blu e arancio + forme diverse, errori in rosso con ✕
 const C0 = '#338ced'
 const C1 = '#e76624'
-const ERR = '#dc3c3d'
-const FONDO = '#0B1E3F'
+const ERR = '#ff6b66'
+const FONDO = '#0A2647'
 
 const W = 360
 const H = 240
@@ -24,7 +24,7 @@ export default function GraficoTempi({ gioco, prove, andamento }) {
   const nomeTipo = (t) => cond?.find((c) => c.id === t)?.nome
   const giuste = prove.filter((x) => x.esito === 'ok' && x.rt != null)
   const errori = prove.filter((x) => x.esito === 'errore' || x.esito === 'sbagliato' || x.esito === 'mancata')
-  if (giuste.length < 3) return <p className="nota">Troppe poche risposte per disegnare il grafico.</p>
+  if (giuste.length < 3) return <p className="nota">Troppo poche risposte per disegnare il grafico.</p>
 
   const tMax = Math.max(...prove.map((x) => x.t), 1)
   const rtMax = Math.max(...giuste.map((x) => x.rt))
@@ -61,7 +61,7 @@ export default function GraficoTempi({ gioco, prove, andamento }) {
         ))}
         <text x={4} y={12} className="asse">ms</text>
         {xTicks.map((s) => (
-          <text key={s} x={sx(s * 1000)} y={H - 10} textAnchor="middle" className="asse">{s}"</text>
+          <text key={s} x={sx(s * 1000)} y={H - 10} textAnchor="middle" className="asse">{s}″</text>
         ))}
         {segmenti.map((g) => (
           <g key={g.et}>
@@ -86,7 +86,7 @@ export default function GraficoTempi({ gioco, prove, andamento }) {
       </svg>
       <p className="grafico-tocca">
         {sel
-          ? <>Prova {sel.indice} · {Math.round(sel.t / 1000)}" · {sel.rt != null && sel.esito === 'ok' ? `${sel.rt} ms` : { errore: 'errore', sbagliato: 'tasto sbagliato', mancata: 'saltata', inibito: 'giusto non toccare', ok: 'giusta' }[sel.esito]}{nomeTipo(sel.tipo) ? ` · ${nomeTipo(sel.tipo)}` : ''}</>
+          ? <>Prova {sel.indice}, a {Math.round(sel.t / 1000)}″: {sel.rt != null && sel.esito === 'ok' ? `${sel.rt} ms` : { errore: 'errore', sbagliato: 'tasto sbagliato', mancata: 'saltata', inibito: 'giusto non toccare', ok: 'giusta' }[sel.esito]}{nomeTipo(sel.tipo) ? ` (${nomeTipo(sel.tipo).toLowerCase()})` : ''}</>
           : 'Tocca il grafico per vedere una singola prova.'}
       </p>
     </div>

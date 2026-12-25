@@ -101,6 +101,42 @@ export function fischio() {
   })
 }
 
+// Suoni di gioco: palla colpita (tipo: battuta, schiacciata, tocco) e fischio breve dell'arbitro
+let rumore = null
+export function palla(tipo = 'tocco') {
+  if (!ctx || !master) return
+  const t = ctx.currentTime
+  const [f0, f1, d, g0, g1] = { battuta: [230, 95, 0.09, 0.8, 0.5], schiacciata: [260, 80, 0.12, 1, 0.8], tocco: [330, 190, 0.05, 0.35, 0.12] }[tipo] || [300, 150, 0.06, 0.4, 0.2]
+  const o = ctx.createOscillator(), g = ctx.createGain()
+  o.type = 'sine'
+  o.frequency.setValueAtTime(f0, t)
+  o.frequency.exponentialRampToValueAtTime(f1, t + d)
+  g.gain.setValueAtTime(g0, t)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + d + 0.02)
+  if (!rumore) {
+    rumore = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.06), ctx.sampleRate)
+    const dati = rumore.getChannelData(0)
+    for (let i = 0; i < dati.length; i++) dati[i] = (Math.random() * 2 - 1) * (1 - i / dati.length)
+  }
+  const n = ctx.createBufferSource(), gn = ctx.createGain(), fl = ctx.createBiquadFilter()
+  n.buffer = rumore; fl.type = 'bandpass'; fl.frequency.value = 1500; fl.Q.value = 0.7
+  gn.gain.setValueAtTime(g1, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.05)
+  n.connect(fl); fl.connect(gn); gn.connect(master); n.start(t)
+}
+export function fischietto(d = 0.35) {
+  if (!ctx || !master) return
+  const t = ctx.currentTime
+  const o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain()
+  o.frequency.value = 2600; lfo.frequency.value = 30; lg.gain.value = 170
+  lfo.connect(lg); lg.connect(o.frequency)
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.4, t + 0.02)
+  g.gain.setValueAtTime(0.4, t + d - 0.05); g.gain.exponentialRampToValueAtTime(0.0001, t + d)
+  o.connect(g); g.connect(master); o.start(t); lfo.start(t); o.stop(t + d + 0.03); lfo.stop(t + d + 0.03)
+}
+export const giusto = () => { tono(880, 0.08, 'sine', 0.5); setTimeout(() => tono(1320, 0.12, 'sine', 0.5), 70) }
+export const sbagliato = () => tono(170, 0.18, 'square', 0.3)
+
 const FREQ = [392, 523, 659, 784, 988, 1175, 1397, 1568, 1760]
 export function tonoIndice(i) {
   tono(FREQ[i % FREQ.length], 0.28, 'triangle', 0.9)

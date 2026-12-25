@@ -1,4 +1,4 @@
-import { COL, DIR, FOR, LETTERE, cicloMemoria } from './data.js'
+import { COL, DIR, FOR, GES, LETTERE, cicloMemoria } from './data.js'
 import * as audio from './audio.js'
 
 const caso = (a, b) => a + Math.random() * (b - a)
@@ -29,6 +29,7 @@ export function elementiFonte(imp, fonte) {
     case 'colori': return imp.colori
     case 'frecce': return imp.direzioni
     case 'zone': return imp.zone
+    case 'gesti': return imp.gesti
     case 'simboli':
       if (imp.simboliTipo === 'numeri') return Array.from({ length: imp.numMax }, (_, i) => String(i + 1))
       if (imp.simboliTipo === 'lettere') return LETTERE.slice(0, imp.lettereNum)
@@ -56,6 +57,11 @@ function base(imp, fonte, prec) {
       const z = scegli(imp.zone, k, noRip)
       return { key: z, tipo: 'zona', zona: z, colore: COL[imp.zonaColore], nome: `Zona ${z}`, parlato: `zona ${z}`, tono: imp.zone.indexOf(z), breve: `Z${z}` }
     }
+    case 'gesti': {
+      const id = scegli(imp.gesti, k, noRip)
+      const nome = GES[id].nome
+      return { key: id, tipo: 'gesto', nome, parlato: nome, tono: imp.gesti.indexOf(id), breve: nome }
+    }
     case 'simboli': {
       const el = elementiFonte(imp, 'simboli')
       const v = scegli(el, k, noRip)
@@ -73,6 +79,7 @@ function parlatoDi(imp, fonte, v) {
     case 'colori': return imp.azioni[v] || COL[v].nome
     case 'frecce': return DIR[v].nome
     case 'zone': return `zona ${v}`
+    case 'gesti': return GES[v].nome
     case 'simboli': return imp.simboliTipo === 'forme' ? FOR[v].nome : v
     default: return ''
   }
@@ -99,7 +106,7 @@ export function generaStimolo(imp, prec) {
         if (Math.random() * 100 < imp.inversoPerc) {
           st.colore = COL.rosso
           st.inverso = true
-          st.nome = `${st.nome} · al contrario`
+          st.nome = `${st.nome}, al contrario`
           st.parlato = `contrario, ${st.parlato}`
           st.breve = `${st.breve} (contrario)`
         } else {
@@ -107,7 +114,7 @@ export function generaStimolo(imp, prec) {
         }
       }
       break
-    case 'colori': case 'zone': case 'simboli':
+    case 'colori': case 'zone': case 'simboli': case 'gesti':
       st = base(imp, imp.modo, prec)
       break
     case 'gonogo': {
@@ -143,11 +150,11 @@ export function generaStimolo(imp, prec) {
       st = null
   }
   // Finte: ogni tanto lo schermo diventa rosso (resta ferma)
-  if (st && imp.fintaPerc > 0 && ['frecce', 'zone', 'simboli'].includes(imp.modo) && Math.random() * 100 < imp.fintaPerc) {
+  if (st && imp.fintaPerc > 0 && ['frecce', 'zone', 'simboli', 'gesti'].includes(imp.modo) && Math.random() * 100 < imp.fintaPerc) {
     return { key: 'finta', tipo: 'colore', colore: COL.rosso, nogo: true, nome: 'Finta (rosso)', parlato: 'ferma', azione: '', tono: 0, pos: { x: 50, y: 50 }, breve: 'Finta' }
   }
   // Voce in conflitto: dice un altro elemento dello stesso gruppo (doppio compito)
-  if (st && imp.conflitto > 0 && ['colori', 'frecce', 'zone', 'simboli'].includes(imp.modo) && imp.suono.startsWith('voce')) {
+  if (st && imp.conflitto > 0 && ['colori', 'frecce', 'zone', 'simboli', 'gesti'].includes(imp.modo) && imp.suono.startsWith('voce')) {
     if (Math.random() * 100 < imp.conflitto) {
       const el = elementiFonte(imp, imp.modo).filter((x) => x !== st.key)
       if (el.length) {

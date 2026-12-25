@@ -13,22 +13,64 @@ const COLORI_STROOP = [
 export { COLORI_STROOP }
 
 const LETTERE = 'BCDFGHKLMNPRSTVZ'.split('')
+const ZONE_ALZATA = [4, 3, 2, 1, 6]
 
 export const GIOCHI = [
+  {
+    id: 'rotazione',
+    nome: 'Rotazione avversaria',
+    funzione: 'Memoria di lavoro',
+    base: 'Aggiornamento della memoria, Morris e Jones 1990',
+    campo: 'Sapere a ogni punto se l\u2019alzatrice avversaria è in prima o in seconda linea: cambia quante attaccanti ha a rete.',
+    regole: [
+      'All\u2019inizio vedi in che zona parte l\u2019alzatrice avversaria (la A gialla).',
+      'Poi compare GIRA (le avversarie ruotano di un posto) o FERME (non ruotano). Tieni a mente dove arriva l\u2019alzatrice.',
+      'Tocca 2 ATTACCANTI se l\u2019alzatrice è in prima linea (zone 4, 3, 2). Tocca 3 ATTACCANTI se è in seconda linea (zone 1, 6, 5).',
+    ],
+    esempi: [
+      { vista: { tipo: 'rotazione', zona: 3 }, azione: 'Tocca 2 attaccanti', ok: true },
+      { vista: { tipo: 'rotazione', zona: 6 }, azione: 'Tocca 3 attaccanti', ok: true },
+    ],
+    durate: [1, 2, 3],
+    durata: 2,
+    livelli: [1, 2],
+    livello: 1,
+    spiegaLivelli: '1: dopo ogni risposta rivedi la posizione. 2: la rivedi solo dopo un errore',
+    input: 'rotazione',
+    fisso: false,
+    prova: (prec, storia) => {
+      const partenza = prec ? prec.zona : 1 + Math.floor(Math.random() * 6)
+      const gira = !prec || Math.random() < 0.72
+      // rotazione in senso orario: da 1 a 6, da 6 a 5 ... da 2 a 1
+      const zona = gira ? (partenza === 1 ? 6 : partenza - 1) : partenza
+      const prima = zona >= 2 && zona <= 4
+      return {
+        apertura: prec ? null : { vista: { tipo: 'rotazione', zona: partenza, avvio: true }, ms: 1900 },
+        fasi: [{ vista: { tipo: 'segnale', gira, n: storia.length }, ms: 2600 }],
+        zona,
+        atteso: prima ? 'due' : 'tre',
+        tipo: prima ? 'prima' : 'seconda',
+        pausa: 220,
+      }
+    },
+    // dopo la risposta si rivede la posizione giusta
+    dopo: (prova, esito, livello) => (livello === 1 || esito !== 'ok' ? { vista: { tipo: 'rotazione', zona: prova.zona, esito }, ms: esito === 'ok' ? 420 : 1100 } : null),
+    punti: { ok: 5, sbagliato: -10, mancata: -5 },
+  },
   {
     id: 'sart',
     nome: 'Non toccare il 3',
     funzione: 'Attenzione sostenuta',
-    base: 'SART · Robertson e colleghi, 1997',
-    campo: 'Restare concentrate per tutta l\u2019azione, anche quando è lunga e ripetitiva, senza andare «in automatico».',
+    base: 'SART, Robertson e colleghi 1997',
+    campo: 'Restare concentrate per tutta l\u2019azione, anche quando è lunga e ripetitiva.',
     regole: [
-      'Compaiono numeri da 1 a 9, molto veloci (quasi uno al secondo).',
-      'TOCCA lo schermo per ogni numero.',
-      'Quando esce il 3 NON toccare.',
+      'Compaiono maglie con i numeri da 1 a 9, molto veloci (circa una al secondo).',
+      'TOCCA lo schermo per ogni maglia.',
+      'Quando esce la numero 3 NON toccare.',
     ],
     esempi: [
-      { vista: { tipo: 'cifra', testo: '7' }, azione: 'Tocca', ok: true },
-      { vista: { tipo: 'cifra', testo: '3' }, azione: 'Non toccare', ok: false },
+      { vista: { tipo: 'cifra', testo: '7', maglia: true }, azione: 'Tocca', ok: true },
+      { vista: { tipo: 'cifra', testo: '3', maglia: true }, azione: 'Non toccare', ok: false },
     ],
     durate: [1, 2, 4],
     durata: 2,
@@ -40,7 +82,7 @@ export const GIOCHI = [
       const n = Math.random() < 1 / 9 ? 3 : pesca([1, 2, 4, 5, 6, 7, 8, 9])
       return {
         fasi: [
-          { vista: { tipo: 'cifra', testo: String(n), scala: pesca([0.7, 0.85, 1, 1.15, 1.3]) }, ms: 200 },
+          { vista: { tipo: 'cifra', testo: String(n), maglia: true, scala: pesca([0.7, 0.85, 1, 1.15, 1.3]) }, ms: 200 },
           { vista: { tipo: 'maschera' }, ms: 700 },
         ],
         atteso: n === 3 ? null : 'tocco',
@@ -53,8 +95,8 @@ export const GIOCHI = [
     id: 'flanker',
     nome: 'La freccia di mezzo',
     funzione: 'Attenzione selettiva',
-    base: 'Flanker · Eriksen ed Eriksen, 1974',
-    campo: 'Guardare solo quello che conta (la rincorsa dell\u2019attaccante) e non farsi trascinare da quello che c\u2019è intorno.',
+    base: 'Flanker, Eriksen ed Eriksen 1974',
+    campo: 'Guardare solo la rincorsa dell\u2019attaccante che conta e ignorare i movimenti intorno.',
     regole: [
       'Compaiono 5 frecce in fila.',
       'Conta SOLO quella in mezzo.',
@@ -85,8 +127,8 @@ export const GIOCHI = [
     id: 'stroop',
     nome: 'Il colore della scritta',
     funzione: 'Controllo dell\u2019interferenza',
-    base: 'Stroop · Stroop, 1935',
-    campo: 'Non farsi ingannare dalla finta: decidere su quello che conta davvero, non su quello che salta all\u2019occhio.',
+    base: 'Stroop 1935',
+    campo: 'Riconoscere la finta e decidere sull\u2019informazione giusta.',
     regole: [
       'Compare il nome di un colore scritto con un colore.',
       'Tocca il tasto del colore della SCRITTA, non della parola.',
@@ -116,8 +158,8 @@ export const GIOCHI = [
     id: 'cambio',
     nome: 'Verde segui, rossa al contrario',
     funzione: 'Flessibilità',
-    base: 'Cambio di compito · Rogers e Monsell, 1995',
-    campo: 'Cambiare piano in un attimo: la palla che tocca il muro o il nastro e va da un\u2019altra parte.',
+    base: 'Cambio di compito, Rogers e Monsell 1995',
+    campo: 'Cambiare risposta in un attimo quando la palla tocca il muro o il nastro.',
     regole: [
       'Compare una freccia verde o rossa.',
       'VERDE: tocca il tasto dalla parte dove punta.',
@@ -148,19 +190,39 @@ export const GIOCHI = [
   },
   {
     id: 'nback',
-    nome: 'Lettera di prima',
+    nome: 'Stessa alzata di prima',
     funzione: 'Memoria di lavoro',
-    base: 'N-back · Kirchner, 1958',
-    campo: 'Tenere in testa le informazioni mentre si gioca: la chiamata dell\u2019alzatrice, la rotazione avversaria.',
-    regole: [
-      'Compare una lettera ogni 1,8 secondi.',
-      'Tocca UGUALE quando la lettera è la stessa di DUE lettere prima (livello 2) o di quella appena prima (livello 1).',
-      'Se non è uguale, non toccare.',
-    ],
-    esempi: [
-      { vista: { tipo: 'sequenza', testo: 'K · M · K' }, azione: 'Livello 2: tocca UGUALE', ok: true },
-      { vista: { tipo: 'sequenza', testo: 'K · M · T' }, azione: 'Non toccare', ok: false },
-    ],
+    base: 'N-back, Kirchner 1958',
+    campo: 'Ricordare a chi ha alzato l\u2019avversaria nelle ultime azioni per capire a chi alza adesso.',
+    varianti: [{ id: 'zone', nome: 'Alzate' }, { id: 'lettere', nome: 'Lettere' }],
+    variante: 'zone',
+    testi: {
+      zone: {
+        regole: [
+          'Ogni 1,8 secondi si accende la zona dove ha alzato l\u2019avversaria.',
+          'Tocca UGUALE quando la zona è la stessa di DUE alzate prima (livello 2) o dell\u2019alzata appena prima (livello 1).',
+          'Se la zona è diversa non toccare.',
+        ],
+        esempi: [
+          { vista: { tipo: 'alzate', zone: [4, 2, 4] }, azione: 'Livello 2: UGUALE', ok: true },
+          { vista: { tipo: 'alzate', zone: [4, 2, 3] }, azione: 'Non toccare', ok: false },
+        ],
+      },
+      lettere: {
+        regole: [
+          'Compare una lettera ogni 1,8 secondi.',
+          'Tocca UGUALE quando la lettera è la stessa di DUE lettere prima (livello 2) o di quella appena prima (livello 1).',
+          'Se non è uguale, non toccare.',
+        ],
+        esempi: [
+          { vista: { tipo: 'sequenza', testo: 'K  M  K' }, azione: 'Livello 2: UGUALE', ok: true },
+          { vista: { tipo: 'sequenza', testo: 'K  M  T' }, azione: 'Non toccare', ok: false },
+        ],
+      },
+    },
+    regole: ['Tocca UGUALE quando la zona è la stessa di due alzate prima.'],
+    esempi: [],
+    spiegaLivelli: '1: uguale a quella appena prima. 2: uguale a due prima',
     durate: [1, 2, 3],
     durata: 2,
     livelli: [1, 2],
@@ -169,14 +231,15 @@ export const GIOCHI = [
     etichettaTocco: 'UGUALE',
     fisso: true,
     // versione veloce: 400 ms di lettera + 1400 ms di schermo vuoto (nei protocolli classici 500 + 2000)
-    prova: (prec, storia, livello) => {
+    prova: (prec, storia, livello, variante) => {
+      const zone = variante === 'zone'
       const indietro = storia.length >= livello ? storia[storia.length - livello].lettera : null
       const bersaglio = indietro && Math.random() < 0.3
-      const lettera = bersaglio ? indietro : pesca(LETTERE.filter((l) => l !== indietro))
+      const lettera = bersaglio ? indietro : pesca((zone ? ZONE_ALZATA : LETTERE).filter((l) => l !== indietro))
       return {
         fasi: [
-          { vista: { tipo: 'lettera', testo: lettera }, ms: 400 },
-          { vista: { tipo: 'vuoto' }, ms: 1400 },
+          { vista: zone ? { tipo: 'zona', zona: lettera } : { tipo: 'lettera', testo: lettera }, ms: 400 },
+          { vista: zone ? { tipo: 'zona', zona: null } : { tipo: 'vuoto' }, ms: 1400 },
         ],
         lettera,
         atteso: bersaglio ? 'tocco' : null,
@@ -235,6 +298,12 @@ export function riepilogo(gioco, prove) {
     voci.push({ nome: 'Errori', valore: String(prove.filter((x) => x.esito === 'sbagliato').length) })
     voci.push({ nome: 'Rallentamento al cambio di colore', valore: r != null && c != null ? `${c - r} ms` : '–' })
   }
+  if (gioco.id === 'rotazione') {
+    voci.push({ nome: 'Rotazioni sbagliate', valore: `${prove.filter((x) => x.esito === 'sbagliato' || x.esito === 'mancata').length} su ${prove.length}` })
+    let serie = 0, max = 0
+    prove.forEach((x) => { serie = x.esito === 'ok' ? serie + 1 : 0; max = Math.max(max, serie) })
+    voci.push({ nome: 'Rotazioni giuste di fila', valore: String(max) })
+  }
   if (gioco.id === 'nback') {
     const b = prove.filter((x) => x.tipo === 'bersaglio')
     voci.push({ nome: 'Uguali presi', valore: `${b.filter((x) => x.esito === 'ok').length} su ${b.length}` })
@@ -266,6 +335,7 @@ export const CONDIZIONI = {
   flanker: [{ id: 'congruente', nome: 'Frecce tutte uguali' }, { id: 'incongruente', nome: 'Freccia di mezzo diversa' }],
   stroop: [{ id: 'congruente', nome: 'Parola e colore uguali' }, { id: 'incongruente', nome: 'Parola e colore diversi' }],
   cambio: [{ id: 'ripeti', nome: 'Stesso colore di prima' }, { id: 'cambio', nome: 'Colore cambiato' }],
+  rotazione: [{ id: 'seconda', nome: 'Alzatrice in seconda linea' }, { id: 'prima', nome: 'Alzatrice in prima linea' }],
 }
 
 export function analisi(gioco, prove) {
@@ -291,11 +361,15 @@ export function analisi(gioco, prove) {
     if (dPerc != null && Math.abs(dPerc) >= 8) parti.push(dPerc > 0 ? `i tempi sono saliti da ${rtA} a ${rtB} ms` : `i tempi sono scesi da ${rtA} a ${rtB} ms`)
     if (Math.abs(dPrec) >= 10) parti.push(dPrec < 0 ? `la precisione è scesa dal ${pA}% al ${pB}%` : `la precisione è salita dal ${pA}% al ${pB}%`)
     const testo = {
-      calo: `Nell\u2019ultima parte ${parti.join(' e ')}: è il segno della fatica dell\u2019attenzione.`,
-      miglioramento: `Nell\u2019ultima parte ${parti.join(' e ')}: è entrata nel gioco e ha migliorato.`,
+      calo: `Nell\u2019ultima parte ${parti.join(' e ')}: l\u2019attenzione è calata.`,
+      miglioramento: `Nell\u2019ultima parte ${parti.join(' e ')}: è migliorata durante il gioco.`,
       stabile: `Ha tenuto lo stesso livello dall\u2019inizio alla fine (tempi ${rtA ?? '–'} → ${rtB ?? '–'} ms, precisione ${pA}% → ${pB}%).`,
     }[giudizio]
-    out.andamento = { giudizio, testo, rtA, rtB, dRt, dPerc, pA, pB }
+    // con poche risposte per parte il confronto non dice nulla
+    const pochi = Math.min(a.filter(conRt).length, b.filter(conRt).length) < 4
+    out.andamento = pochi
+      ? { pochi, giudizio: 'stabile', testo: 'Troppo poche risposte per dire se c\u2019è un calo: fai una partita più lunga.', rtA: null, rtB: null, pA, pB }
+      : { giudizio, testo, rtA, rtB, dRt, dPerc, pA, pB }
   }
 
   // 2. Dopo un errore: tempo della risposta giusta successiva
@@ -319,8 +393,8 @@ export function analisi(gioco, prove) {
     const precDopo = Math.round((dopoErrGiuste / dopoErrTot) * 100)
     let testo
     if (diff >= 30) testo = `Dopo un errore rallenta di ${diff} ms: si riprende con prudenza, è la reazione normale.`
-    else if (diff <= -30) testo = `Dopo un errore risponde ${-diff} ms più in fretta del solito: reagisce d\u2019impulso invece di riprendere il controllo${precDopo < 70 ? ', e infatti sbaglia ancora' : ''}.`
-    else if (precDopo < 70) testo = 'Dopo un errore non rallenta e sbaglia ancora: rischio di errori a catena, va insegnato a «resettare» dopo lo sbaglio.'
+    else if (diff <= -30) testo = `Dopo un errore risponde ${-diff} ms più in fretta del solito: risponde di fretta${precDopo < 70 ? ', e infatti sbaglia ancora' : ''}.`
+    else if (precDopo < 70) testo = 'Dopo un errore non rallenta e sbaglia ancora: rischia errori uno dopo l\u2019altro.'
     else testo = 'Dopo un errore riparte subito allo stesso ritmo senza perdere precisione.'
     out.dopoErrore = { dopoErrore: e, dopoGiusta: o, diff, precDopo, nErrori: dopoErrTot, testo }
   } else {
@@ -341,7 +415,7 @@ export function analisi(gioco, prove) {
       out.primaErrore = {
         media: m, generale: tutte, diff: m - tutte,
         testo: m < tutte - 15
-          ? `Prima di toccare il 3 andava più veloce del solito (${m} ms contro ${tutte}): stava andando «in automatico».`
+          ? `Prima di toccare il 3 andava più veloce del solito (${m} ms contro ${tutte}): rispondeva senza guardare il numero.`
           : `Prima di toccare il 3 andava al ritmo solito (${m} ms contro ${tutte}).`,
       }
     }
@@ -364,9 +438,15 @@ export function analisi(gioco, prove) {
       const perc = Math.round((diff / c0.media) * 100)
       out.effetto = {
         diff, perc,
-        testo: gioco.id === 'cambio'
+        testo: gioco.id === 'rotazione'
+          ? (Math.abs(diff) < 40 && Math.abs(c1.errori - c0.errori) < 10
+            ? 'Riconosce la prima e la seconda linea con la stessa sicurezza.'
+            : diff > 0 || c1.errori > c0.errori + 5
+              ? `Fa più fatica quando l\u2019alzatrice è in prima linea (${c1.media} ms contro ${c0.media}, errori ${c1.errori}% contro ${c0.errori}%).`
+              : `Fa più fatica quando l\u2019alzatrice è in seconda linea (${c0.media} ms contro ${c1.media}, errori ${c0.errori}% contro ${c1.errori}%).`)
+          : gioco.id === 'cambio'
           ? (diff > 0
-            ? `Quando il colore cambia ci mette ${diff} ms in più (+${perc}%)${c1.errori > c0.errori ? ` e sbaglia di più (${c1.errori}% contro ${c0.errori}%)` : ''}: è il «costo» del cambio di regola. Più è piccolo, più è flessibile.`
+            ? `Quando il colore cambia ci mette ${diff} ms in più (+${perc}%)${c1.errori > c0.errori ? ` e sbaglia di più (${c1.errori}% contro ${c0.errori}%)` : ''}: più la differenza è piccola, più cambia regola in fretta.`
             : 'Il cambio di colore non la rallenta: passa da una regola all\u2019altra senza perdere tempo.')
           : (diff > 0
             ? `Con il trucco ci mette ${diff} ms in più (+${perc}%)${c1.errori > c0.errori ? ` e sbaglia di più (${c1.errori}% contro ${c0.errori}%)` : ''}. Più la differenza è piccola, più è brava a ignorare l\u2019informazione che inganna.`
@@ -395,3 +475,16 @@ export function analisi(gioco, prove) {
   }
   return out
 }
+
+// Giochi con una schermata propria (stanno in componenti separati)
+export const SPECIALI = [
+  {
+    id: 'segui', nome: 'Segui le attaccanti', funzione: 'Attenzione divisa', base: 'Multiple Object Tracking, Pylyshyn e Storm 1988', minuti: '1-2 min',
+    breve: 'Tieni d\u2019occhio 2, 3 o 4 giocatrici mentre tutte si muovono.',
+  },
+  {
+    id: 'sfida', nome: 'Sfida a muro in due', funzione: 'Reazione e controllo', minuti: 'set a 11',
+    breve: 'Due giocatrici, un telefono in mezzo. Tocca per prima il posto dove arriva la palla.',
+  },
+]
+export const SPE = Object.fromEntries(SPECIALI.map((g) => [g.id, g]))

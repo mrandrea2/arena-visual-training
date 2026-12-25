@@ -26,8 +26,16 @@ export const DIREZIONI = [
 ]
 export const DIR = Object.fromEntries(DIREZIONI.map((d) => [d.id, d]))
 
-// Mezzo campo visto da dietro: rete in alto, prima linea 4-3-2, seconda linea 5-6-1
-export const ZONE_GRIGLIA = [4, 3, 2, 5, 6, 1]
+// Gesti di pallavolo da eseguire a vuoto (le figure sono in figura.js)
+export const GESTI = [
+  { id: 'muro', nome: 'Muro', posa: 'muro' },
+  { id: 'attacco', nome: 'Attacco', posa: 'carico' },
+  { id: 'bagher', nome: 'Bagher', posa: 'bagher' },
+  { id: 'palleggio', nome: 'Palleggio', posa: 'palleggio' },
+  { id: 'difesa', nome: 'Difesa', posa: 'bassa' },
+  { id: 'battuta', nome: 'Battuta', posa: 'battutaB' },
+]
+export const GES = Object.fromEntries(GESTI.map((g) => [g.id, g]))
 
 export const FORME = [
   { id: 'cerchio', nome: 'Cerchio' },
@@ -42,7 +50,8 @@ export const FOR = Object.fromEntries(FORME.map((f) => [f.id, f]))
 export const LETTERE = 'ABCDEFGHILMNOPRSTUVZ'.split('')
 
 export const MODI = [
-  { id: 'mix', gruppo: 'mix', nome: 'Mix · scegli tu', desc: 'Più tipi di stimolo nello stesso esercizio' },
+  { id: 'mix', gruppo: 'mix', nome: 'Mix', desc: 'Più tipi di stimolo nello stesso esercizio' },
+  { id: 'gesti', gruppo: 'reattivita', nome: 'Gesti di pallavolo', desc: 'Muro, attacco, bagher: fai il gesto che vedi' },
   { id: 'colori', gruppo: 'reattivita', nome: 'Colori', desc: "Ogni colore è un'azione" },
   { id: 'frecce', gruppo: 'reattivita', nome: 'Frecce', desc: 'Direzione dello spostamento' },
   { id: 'zone', gruppo: 'reattivita', nome: 'Zone del campo', desc: 'Zone 1-6 sul mezzo campo' },
@@ -59,7 +68,7 @@ export const GRUPPI = [
   { id: 'percezione', nome: 'Percezione e ascolto' },
 ]
 // Tipi che si possono mescolare nella modalità Mix
-export const TIPI_MIX = ['colori', 'frecce', 'zone', 'simboli', 'gonogo', 'stroop', 'periferica']
+export const TIPI_MIX = ['frecce', 'colori', 'zone', 'gesti', 'simboli', 'gonogo', 'stroop', 'periferica']
 
 export const MOD = Object.fromEntries(MODI.map((m) => [m.id, m]))
 
@@ -81,6 +90,8 @@ export const DEFAULT = {
   frecciaColori: ['giallo'],
   zone: [1, 5, 6],
   zonaColore: 'giallo',
+  gesti: ['muro', 'attacco', 'bagher', 'palleggio'],
+  mostraGesto: true,
   simboliTipo: 'numeri',
   numMax: 6,
   lettereNum: 6,
@@ -136,86 +147,102 @@ export const DEFAULT = {
 
 const TEMPI_PRONTI = { durataSerie: 25, durata: 0.7, intMin: 0.2, intMax: 0.4, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
 
-// Pronti all'uso: si tocca e parte (volendo si modificano)
+// Pronti all'uso: si tocca e parte (volendo si modificano). regole = testo colorato della scheda
 export const VELOCI = [
   {
     id: 'frecce',
-    nome: 'Frecce · tutte le direzioni',
-    desc: '8 direzioni. Ogni freccia indica dove spostarsi.',
+    nome: 'Frecce',
+    desc: 'Otto direzioni. La freccia indica dove spostarsi: vai al cono, toccalo e torna al centro.',
+    regole: [{ t: 'Freccia', d: 'vai al cono in quella direzione e torna al centro' }],
     imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'] },
   },
   {
     id: 'frecce-colori',
     nome: 'Frecce e colori',
-    desc: '8 frecce e 4 colori mescolati. FRECCIA = tocca con le MANI il cono in quella direzione. COLORE a schermo pieno = tocca con i PIEDI il cono di quel colore.',
+    desc: 'Otto frecce e quattro colori mescolati. FRECCIA: tocca con le MANI il cono in quella direzione. COLORE a schermo pieno: tocca con i PIEDI il cono di quel colore.',
+    regole: [{ t: 'Freccia', d: 'tocca il cono con le mani' }, { t: 'Colore', d: 'tocca quel cono con i piedi' }],
     imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], frecciaColori: ['giallo'], misti: true, colori: ['rosso', 'blu', 'giallo', 'verde'], visual: 'pieno', mostraAzione: false },
   },
   {
     id: 'verde-rossa',
-    nome: 'Freccia verde / rossa',
-    desc: 'Freccia VERDE = vai dove indica. Freccia ROSSA = vai dalla parte opposta.',
+    nome: 'Freccia verde o rossa',
+    desc: 'Freccia VERDE: vai dove indica. Freccia ROSSA: vai dalla parte opposta.',
+    regole: [{ t: 'Verde', d: 'vai dove indica', c: '#22A447' }, { t: 'Rossa', d: 'vai dalla parte opposta', c: '#E53935' }],
     imp: { ...TEMPI_PRONTI, modo: 'frecce', direzioni: ['su', 'giu', 'sx', 'dx', 'su-sx', 'su-dx', 'giu-sx', 'giu-dx'], inversoPerc: 50 },
   },
 ]
 
 // Esercizi per la pallavolo: si aprono con una proposta di impostazioni.
-// desc = come si fa (disposizione e regola), perche = cosa allena in partita.
+// breve = una riga per l'elenco, desc = come si fa, perche = situazione di gioco, stop = quando fermarsi.
 export const PALLAVOLO = [
   {
-    id: 'muro',
-    nome: 'Muro · posto e finta',
-    desc: 'Centrale a rete, telefono dall\u2019altra parte della rete o su un appoggio davanti. Si accende la zona 4, 3 o 2: spostamento e muro in quel posto. Schermo ROSSO = finta: resta a terra.',
-    perche: 'In campo: partire solo sull\u2019alzata vera, non sulla finta di primo tempo o sul secondo tocco.',
+    id: 'muro', posa: 'muro',
+    nome: 'Muro, posto e finta',
+    breve: 'Si accende 4, 3 o 2: spostati e mura. Rosso: resta a terra.',
+    desc: 'Centrale a rete, telefono dall\u2019altra parte della rete o su un appoggio davanti. Si accende la zona 4, 3 o 2: spostamento e muro in quel posto, poi torna al centro. Schermo ROSSO: è una finta, resta a terra.',
+    perche: 'In partita: partire sull\u2019alzata vera e restare ferma sulla finta.',
+    stop: 'Fermati se perdi l\u2019equilibrio in atterraggio o se arrivi a muro in ritardo più volte.',
     imp: {
       modo: 'zone', zone: [2, 3, 4], zonaColore: 'giallo', fintaPerc: 25, durataNogo: 0.5,
       suono: 'off', durataSerie: 30, durata: 0.6, intMin: 2, intMax: 3, serie: 4, recupero: 45,
     },
   },
   {
-    id: 'ricezione',
-    nome: 'Ricezione · lettura veloce',
-    desc: 'Atleta in posizione di ricezione, telefono 3-4 m davanti a terra o su un treppiede. La freccia compare per mezzo secondo: passo e bagher orientato verso quella parte, poi rientro.',
-    perche: 'In campo: leggere presto la traiettoria della float e arrivare ferma sotto la palla.',
+    id: 'ricezione', posa: 'bagher',
+    nome: 'Ricezione, lettura veloce',
+    breve: 'La freccia si vede per mezzo secondo: passo e bagher orientato.',
+    desc: 'Posizione di ricezione, telefono 3-4 m davanti a terra o su un treppiede. La freccia compare per mezzo secondo: passo e bagher orientato verso quella parte, poi rientro.',
+    perche: 'In partita: leggere presto la traiettoria della float e arrivare ferma sotto la palla.',
+    stop: 'Fermati se non riesci più a restare bassa o a tornare in posizione.',
     imp: { modo: 'frecce', direzioni: ['sx', 'dx', 'su-sx', 'su-dx'], frecciaColori: ['giallo'], suono: 'off', durataSerie: 30, durata: 0.5, intMin: 2, intMax: 3, serie: 4, recupero: 40 },
   },
   {
-    id: 'difesa',
-    nome: 'Difesa · dove arriva l\u2019attacco',
-    desc: 'Difensore in zona 6 o 5. La zona accesa è il punto dove arriva la palla: zone 1, 5, 6 = difesa bassa con spostamento, zone 2, 3, 4 = pallonetto, scatto avanti. Schermo ROSSO = palla fuori: non toccare.',
-    perche: 'In campo: reagire alla direzione dell\u2019attacco e decidere in un attimo se è da prendere o da lasciare.',
+    id: 'difesa', posa: 'bassa',
+    nome: 'Difesa, dove arriva l\u2019attacco',
+    breve: 'La zona accesa è dove arriva la palla. Rosso: palla fuori.',
+    desc: 'In difesa in zona 6 o 5. La zona accesa è il punto dove arriva la palla: 1, 5 e 6 difesa bassa con spostamento; 2, 3 e 4 pallonetto, scatto in avanti. Schermo ROSSO: palla fuori, non toccare.',
+    perche: 'In partita: reagire alla direzione dell\u2019attacco e decidere subito se la palla è da prendere o da lasciare.',
+    stop: 'Fermati se ti alzi con le anche o se arrivi in ritardo più volte.',
     imp: {
       modo: 'zone', zone: [1, 2, 3, 4, 5, 6], zonaColore: 'giallo', fintaPerc: 15, durataNogo: 0.5,
       suono: 'off', durataSerie: 30, durata: 0.6, intMin: 2, intMax: 3, serie: 4, recupero: 40,
     },
   },
   {
-    id: 'alzatrice',
-    nome: 'Alzatrice · chiamata con la coda dell\u2019occhio',
-    desc: 'Palleggio contro il muro o con un compagno, telefono di lato. Mentre guarda la palla compare un numero in un punto a caso: 4 = palla in 4, 3 = primo tempo, 2 = posto 2, 1 = pipe. Alza (o chiama ad alta voce) quel posto.',
-    perche: 'In campo: tenere gli occhi sulla palla e vedere lo stesso il muro e gli attaccanti.',
+    id: 'alzatrice', posa: 'palleggio',
+    nome: 'Alzatrice, chiamata di lato',
+    breve: 'Palleggi e intanto leggi il numero che compare di lato.',
+    desc: 'Palleggio contro il muro o con una compagna, telefono di lato. Mentre guardi la palla compare un numero in un punto a caso: 4 = palla in 4, 3 = primo tempo, 2 = posto 2, 1 = palla da 1. Alza verso quel posto o chiamalo ad alta voce.',
+    perche: 'In partita: tenere gli occhi sulla palla e vedere anche muro e attaccanti.',
+    stop: 'Fermati se il palleggio perde precisione.',
     imp: {
       modo: 'simboli', simboliTipo: 'numeri', numMax: 4, simboloColori: ['giallo'], posizione: 'casuale', dimensione: 'S',
       suono: 'off', durataSerie: 40, durata: 0.6, intMin: 2.5, intMax: 4, serie: 3, recupero: 40,
     },
   },
   {
-    id: 'copertura',
-    nome: 'Difesa e copertura · due tempi',
-    desc: 'Compaiono 2 zone una dopo l\u2019altra, poi «VAI»: prima la difesa nella prima zona, poi la copertura nella seconda.',
-    perche: 'In campo: tenere in testa il piano (difendo, poi copro) mentre la palla è in gioco.',
+    id: 'copertura', posa: 'bassa',
+    nome: 'Difesa e copertura',
+    breve: 'Ricorda due zone: difendi nella prima, copri nella seconda.',
+    desc: 'Compaiono 2 zone una dopo l\u2019altra, poi VAI: prima la difesa nella prima zona, poi la copertura nella seconda.',
+    perche: 'In partita: ricordare il compito successivo mentre la palla è in gioco.',
+    stop: 'Fermati se sbagli l\u2019ordine più volte di fila.',
     imp: { modo: 'memoria', memoriaFonte: 'zone', zone: [1, 2, 3, 4, 5, 6], memoriaLung: 2, esecuzione: 5, durata: 0.6, suono: 'beep', durataSerie: 30, intMin: 1, intMax: 1.5, serie: 3, recupero: 40 },
   },
   {
-    id: 'attacco',
-    nome: 'Attacco · dove si apre il muro',
-    desc: 'Attaccante in rincorsa, telefono dall\u2019altra parte della rete. La freccia ROSSA indica da che parte chiude il muro: si attacca dalla parte opposta (diagonale o lungolinea). Schermo ROSSO pieno = muro a uomo: pallonetto.',
-    perche: 'In campo: guardare il muro all\u2019ultimo istante e scegliere il colpo libero.',
+    id: 'attacco', posa: 'carico',
+    nome: 'Attacco, dove si apre il muro',
+    breve: 'La freccia rossa è il lato chiuso: attacca dall\u2019altra parte.',
+    desc: 'Rincorsa di attacco, telefono dall\u2019altra parte della rete. La freccia ROSSA indica il lato chiuso dal muro: attacca dalla parte opposta, diagonale o parallela. Schermo tutto ROSSO: muro chiuso, pallonetto.',
+    perche: 'In partita: guardare il muro all\u2019ultimo istante e scegliere il colpo libero.',
+    stop: 'Fermati se la rincorsa rallenta o se compare fastidio alla spalla o al ginocchio.',
     imp: { modo: 'frecce', direzioni: ['sx', 'dx'], inversoPerc: 100, fintaPerc: 20, durataNogo: 0.5, suono: 'off', durataSerie: 30, durata: 0.5, intMin: 3, intMax: 4, serie: 4, recupero: 45 },
   },
   {
     id: 'reazione',
-    nome: 'Tempo di reazione · solo giallo',
-    desc: 'Tocca lo schermo SOLO quando diventa GIALLO. Gli altri colori passano veloci: non toccarli.',
+    nome: 'Tempo di reazione',
+    breve: 'Tocca lo schermo solo quando diventa giallo.',
+    desc: 'Telefono in mano. Tocca lo schermo SOLO quando diventa GIALLO. Gli altri colori passano veloci: non toccarli.',
     imp: {
       modo: 'gonogo', goColori: ['giallo'], nogoColori: ['rosso', 'blu', 'verde', 'viola'], nogoPerc: 50, durataNogo: 0.35,
       azioni: {}, mostraAzione: false, visual: 'pieno', suono: 'off', durataSerie: 30, durata: 0.8, intMin: 1, intMax: 2.5,
