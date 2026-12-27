@@ -145,7 +145,7 @@ export const DEFAULT = {
   schermoIntero: true,
 }
 
-const TEMPI_PRONTI = { durataSerie: 25, durata: 0.7, intMin: 0.2, intMax: 0.4, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
+const TEMPI_PRONTI = { durataSerie: 25, durata: 0.8, intMin: 1, intMax: 1, serie: 3, recupero: 30, countdown: 3, suono: 'off' }
 
 // Pronti all'uso: si tocca e parte (volendo si modificano). regole = testo colorato della scheda
 export const VELOCI = [
